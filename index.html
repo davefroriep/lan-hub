@@ -58,7 +58,7 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      margin: -14px -14px 14px;
+      margin: 0 0 14px;
       padding: 12px 14px;
     }
 
@@ -226,6 +226,8 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
       padding-bottom: 2px;
       scrollbar-width: none;
     }
@@ -288,7 +290,7 @@
     /* Device Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
       gap: 12px;
     }
 
@@ -598,7 +600,7 @@
       <div>
         <span id="scanMeta">Waiting for scan…</span>
       </div>
-      <div class="mono">Rev v1.0 — 2026-11-30 08:17</div>
+      <div class="mono">Rev v1.1 — 2026-11-30 08:24</div>
     </footer>
   </main>
 
