@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Home LAN Hub</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2333;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(34, 211, 238, 0.42);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(1200px 600px at 15% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
+                  radial-gradient(900px 500px at 90% 0%, rgba(52, 211, 153, 0.06), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px 72px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      margin: -14px -14px 14px;
+      padding: 12px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: var(--emerald);
+    }
+
+    .live-pill.cached {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--amber);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg button.active {
+      background: rgba(34, 211, 238, 0.18);
+      color: var(--cyan);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { border-color: var(--border-hi); background: var(--surface-2); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(52, 211, 153, 0.16));
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #e0f2fe;
+    }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* Search & Filter Row */
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 34px 9px 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--cyan); }
+    .search-box .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      padding: 2px 6px;
+      display: none;
+    }
+    .search-box input:not(:placeholder-shown) + .clear-btn { display: block; }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip.active {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+    }
+
+    .chip span.cnt {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    /* Status Banners */
+    .banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.83rem;
+    }
+
+    .banner.ts-warn { border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.06); }
+    .banner.ts-ok { border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.06); }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .banner-meta { color: var(--muted); font-size: 0.78rem; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Device Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(26, 35, 51, 0.72), rgba(19, 26, 38, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .card:hover { border-color: rgba(148, 163, 184, 0.32); }
+    .card.pinned { border-color: rgba(34, 211, 238, 0.26); }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--dim);
+    }
+    .status-dot.online { background: var(--emerald); box-shadow: 0 0 8px rgba(52, 211, 153, 0.75); }
+
+    .card-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tag.latency { color: var(--emerald); background: rgba(52, 211, 153, 0.1); }
+    .tag.ipchg { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
+
+    .card-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .icon-btn:hover { background: rgba(148, 163, 184, 0.12); color: var(--text); }
+    .icon-btn.pinned { color: var(--amber); }
+
+    .notes {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Primary Tap CTA */
+    .primary-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cffafe;
+      transition: background 0.15s, border-color 0.15s;
+      word-break: break-all;
+    }
+
+    .primary-link:hover {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.52);
+    }
+
+    .primary-link.copy-only {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .link-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.65);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.74rem;
+      max-width: 100%;
+    }
+
+    .link-pill a, .link-pill button.addr {
+      padding: 5px 8px;
+      font-family: var(--mono);
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .link-pill a:hover, .link-pill button.addr:hover { color: var(--cyan); }
+    .link-pill .copy-mini {
+      border: none;
+      border-left: 1px solid var(--border);
+      background: transparent;
+      color: var(--dim);
+      padding: 5px 7px;
+      font-size: 0.7rem;
+    }
+    .link-pill .copy-mini:hover { color: var(--text); background: rgba(148, 163, 184, 0.12); }
+
+    /* Footer */
+    .footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--dim);
+    }
+
+    /* Modal */
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 16px;
+      padding: 18px;
+      width: min(460px, calc(100vw - 24px));
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(4px); }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.05rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    .field.full { grid-column: 1 / -1; }
+    .field input, .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--cyan); }
+    .check-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <img src="./icon-192.png" alt="LAN Hub" />
+          <div>
+            <h1>
+              Home LAN Hub
+              <span id="connPill" class="live-pill"><span class="dot"></span><span id="connLabel">Connecting</span></span>
+            </h1>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="seg" role="group" aria-label="Preferred Link Mode">
+            <button type="button" data-mode="auto" class="active">Auto</button>
+            <button type="button" data-mode="ip">IP</button>
+            <button type="button" data-mode="local">.local</button>
+          </div>
+          <button type="button" id="scanBtn" class="btn primary">Scan Now</button>
+          <button type="button" id="addBtn" class="btn">+ Add</button>
+          <button type="button" id="syncBtn" class="btn" title="Sync to Phone PWA / Settings">Sync</button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="Search name, IP, .local, port, notes… ( / )" autocomplete="off" />
+          <button type="button" id="clearSearch" class="clear-btn" aria-label="Clear search">×</button>
+        </div>
+        <div id="categoryChips" class="chips"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="tailscaleBanner" class="banner" style="display:none;"></div>
+    <div id="pwaSyncBanner" class="banner" style="display:none;"></div>
+
+    <div id="deviceGrid" class="grid"></div>
+
+    <footer class="footer">
+      <div>
+        <span id="scanMeta">Waiting for scan…</span>
+      </div>
+      <div class="mono">Rev v1.0 — 2026-11-30 08:17</div>
+    </footer>
+  </main>
+
+  <!-- Add / Edit Device Modal -->
+  <dialog id="deviceModal">
+    <form id="deviceForm" method="dialog">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add Device</h2>
+        <button type="button" class="icon-btn" onclick="document.getElementById('deviceModal').close()">✕</button>
+      </div>
+      <input type="hidden" id="fId" />
+      <div class="form-grid">
+        <label class="field full">
+          Display Name
+          <input id="fName" required placeholder="e.g. TP-Link Archer AP" />
+        </label>
+        <label class="field">
+          Category
+          <select id="fCategory">
+            <option>OptiPlex</option>
+            <option>Network</option>
+            <option>Smart Home</option>
+            <option>Cameras</option>
+            <option>AV & TVs</option>
+            <option>Discovered</option>
+          </select>
+        </label>
+        <label class="field">
+          Protocol
+          <select id="fScheme">
+            <option value="http">http</option>
+            <option value="https">https</option>
+            <option value="adb">adb</option>
+            <option value="smb">smb</option>
+            <option value="rdp">rdp</option>
+            <option value="matter">matter</option>
+            <option value="tcp">tcp</option>
+          </select>
+        </label>
+        <label class="field">
+          LAN IP Address
+          <input id="fIp" required placeholder="192.168.1.x" />
+        </label>
+        <label class="field">
+          Port
+          <input id="fPort" type="number" min="0" max="65535" value="80" />
+        </label>
+        <label class="field">
+          .local / Hostname (optional)
+          <input id="fLocalHost" placeholder="e.g. fx.local" />
+        </label>
+        <label class="field">
+          .local Port
+          <input id="fLocalPort" type="number" min="1" max="65535" value="80" />
+        </label>
+        <label class="field full">
+          Notes
+          <input id="fNotes" placeholder="Optional description" />
+        </label>
+        <label class="check-row">
+          <input id="fPinned" type="checkbox" />
+          Pin to top of directory
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="deleteDevBtn" class="btn" style="margin-right:auto; color: var(--rose); display:none;">Remove</button>
+        <button type="button" class="btn" onclick="document.getElementById('deviceModal').close()">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Sync / API Endpoint Settings Modal -->
+  <dialog id="syncModal">
+    <form id="syncForm" method="dialog">
+      <div class="modal-head">
+        <h2>PWA Sync & Live API</h2>
+        <button type="button" class="icon-btn" onclick="document.getElementById('syncModal').close()">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field full" id="syncShareBox" style="display:none;">
+          <span>Push current live directory to your phone's installed GitHub Pages PWA:</span>
+          <a id="pushToPwaLink" class="primary-link" href="#" target="_blank" rel="noopener">
+            <span>Open & Sync to Phone PWA</span>
+            <span>↗</span>
+          </a>
+        </div>
+        <label class="field full">
+          Live OptiPlex API URL (HTTPS Tailscale Serve URL or Local Origin)
+          <input id="fApiBase" placeholder="https://optiplex.tailnet.ts.net" />
+        </label>
+        <div class="field full" style="color: var(--dim); line-height:1.4;">
+          On home Wi-Fi or Tailscale VPN you can always open <span class="mono">http://192.168.1.152:8788</span> directly. For live refresh inside the HTTPS GitHub Pages PWA, enable <span class="mono">tailscale serve --bg 8788</span> on the OptiPlex and paste your <span class="mono">https://*.ts.net</span> URL above.
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="clearApiBtn" class="btn">Reset</button>
+        <button type="button" class="btn" onclick="document.getElementById('syncModal').close()">Close</button>
+        <button type="submit" class="btn primary">Save & Connect</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PWA_PAGES_URL = "https://davefroriep.github.io/lan-hub/";
+    const STORAGE_SNAPSHOT_KEY = "lan_hub_snapshot_v1";
+    const STORAGE_API_KEY = "lan_hub_api_base_v1";
+    const STORAGE_MODE_KEY = "lan_hub_link_mode_v1";
+
+    const STARTER_FALLBACK = {
+      scannedAt: null,
+      scanDurationMs: 0,
+      lanIp: "192.168.1.152",
+      subnet: "192.168.1.0/24",
+      tailscale: { installed: false, backendState: "Cached" },
+      devices: [
+        {
+          id: "lan-hub",
+          name: "LAN Hub (Live OptiPlex)",
+          category: "OptiPlex",
+          ip: "192.168.1.152",
+          port: 8788,
+          scheme: "http",
+          localHost: "lan.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "Open directly over home Wi-Fi or Tailscale VPN for live scanning",
+          links: { ipUrl: "http://192.168.1.152:8788", localUrl: "http://lan.local", tailscaleUrl: "" }
+        },
+        {
+          id: "armory-fit-hub",
+          name: "Armory Fit Hub",
+          category: "OptiPlex",
+          ip: "192.168.1.152",
+          port: 8766,
+          scheme: "http",
+          localHost: "armory.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "Gym DVR, Voice Hub & Wallboard Relay",
+          links: { ipUrl: "http://192.168.1.152:8766", localUrl: "http://armory.local", tailscaleUrl: "" }
+        },
+        {
+          id: "matter-bridge",
+          name: "Matter Bridge",
+          category: "OptiPlex",
+          ip: "192.168.1.152",
+          port: 8787,
+          scheme: "http",
+          localHost: "matter.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "Google Home Matter Bridge & Media Server",
+          links: { ipUrl: "http://192.168.1.152:8787", localUrl: "http://matter.local", tailscaleUrl: "" }
+        },
+        {
+          id: "verizon-router",
+          name: "Verizon Fios Router",
+          category: "Network",
+          ip: "192.168.1.1",
+          port: 80,
+          scheme: "http",
+          pinned: true,
+          online: true,
+          notes: "Primary gateway & DHCP",
+          links: { ipUrl: "http://192.168.1.1", localUrl: "", tailscaleUrl: "" }
+        }
+      ]
+    };
+
+    const isHostedOnOptiPlex =
+      location.protocol === "http:" ||
+      /\.ts\.net$/i.test(location.hostname) ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1";
+
+    let apiBase = isHostedOnOptiPlex ? location.origin : (localStorage.getItem(STORAGE_API_KEY) || "");
+    let linkMode = localStorage.getItem(STORAGE_MODE_KEY) || (isHostedOnOptiPlex && location.hostname.endsWith(".local") ? "local" : "auto");
+    let activeCategory = "All";
+    let searchQuery = "";
+    let state = loadSavedSnapshot() || STARTER_FALLBACK;
+    let isLive = false;
+    let sseSource = null;
+
+    function loadSavedSnapshot() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SNAPSHOT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSnapshot(data) {
+      try {
+        localStorage.setItem(STORAGE_SNAPSHOT_KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    function decodeBase64UrlJson(b64) {
+      const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+      const norm = (b64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(norm), (c) => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function encodeBase64UrlJson(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function ingestHashSync() {
+      const h = location.hash || "";
+      if (!h.startsWith("#")) return;
+      const params = new URLSearchParams(h.slice(1));
+      let changed = false;
+      if (params.has("api")) {
+        const v = params.get("api").trim().replace(/\/+$/, "");
+        if (v) {
+          apiBase = v;
+          localStorage.setItem(STORAGE_API_KEY, v);
+          changed = true;
+        }
+      }
+      if (params.has("sync")) {
+        try {
+          const payload = decodeBase64UrlJson(params.get("sync"));
+          if (payload && Array.isArray(payload.devices)) {
+            state = payload;
+            saveSnapshot(payload);
+            if (payload.tailscale?.serveUrl && !apiBase) {
+              apiBase = payload.tailscale.serveUrl;
+              localStorage.setItem(STORAGE_API_KEY, apiBase);
+            }
+            changed = true;
+            showToast(`Synced ${payload.devices.length} LAN devices`);
+          }
+        } catch {}
+      }
+      if (changed) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied: ${text}`);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(`Copied: ${text}`);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function resolvePrimaryLink(dev) {
+      const links = dev.links || {};
+      const scheme = dev.scheme || "http";
+      const isHttp = scheme === "http" || scheme === "https";
+      const preferLocal =
+        linkMode === "local" ||
+        (linkMode === "auto" && location.hostname.endsWith(".local") && Boolean(links.localUrl));
+      const preferTs =
+        linkMode === "auto" && /\.ts\.net$/i.test(location.hostname) && Boolean(links.tailscaleUrl);
+
+      let url = "";
+      if (preferTs && links.tailscaleUrl) url = links.tailscaleUrl;
+      else if (preferLocal && links.localUrl) url = links.localUrl;
+      else if (links.ipUrl) url = links.ipUrl;
+      else if (links.localUrl) url = links.localUrl;
+
+      return { url, isHttp };
+    }
+
+    function buildCompactSyncPayload() {
+      return {
+        scannedAt: state.scannedAt,
+        scanDurationMs: state.scanDurationMs,
+        lanIp: state.lanIp,
+        subnet: state.subnet,
+        tailscale: state.tailscale
+          ? {
+              installed: state.tailscale.installed,
+              backendState: state.tailscale.backendState,
+              selfIp: state.tailscale.selfIp,
+              magicDns: state.tailscale.magicDns,
+              serveUrl: state.tailscale.serveUrl,
+              routes: state.tailscale.routes,
+            }
+          : null,
+        devices: (state.devices || []).map((d) => ({
+          id: d.id,
+          name: d.name,
+          category: d.category,
+          ip: d.ip,
+          port: d.port,
+          scheme: d.scheme,
+          localHost: d.localHost,
+          localPort: d.localPort,
+          pinned: d.pinned,
+          online: d.online,
+          latencyMs: d.latencyMs,
+          notes: d.notes,
+          extraLinks: d.extraLinks,
+          links: d.links,
+        })),
+      };
+    }
+
+    function render() {
+      const devices = Array.isArray(state.devices) ? state.devices : [];
+      const pill = document.getElementById("connPill");
+      const connLabel = document.getElementById("connLabel");
+      pill.classList.toggle("cached", !isLive);
+      connLabel.textContent = isLive ? "Live" : "Cached";
+
+      // Mode buttons
+      document.querySelectorAll(".seg button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === linkMode);
+      });
+
+      // Tailscale banner
+      const tsBanner = document.getElementById("tailscaleBanner");
+      const ts = state.tailscale || {};
+      if (ts.installed && ts.backendState === "NeedsLogin" && ts.authUrl) {
+        tsBanner.className = "banner ts-warn";
+        tsBanner.style.display = "flex";
+        tsBanner.innerHTML = `
+          <div class="banner-left">
+            <strong>Tailscale needs sign-in</strong>
+            <span class="banner-meta">Sign in on OptiPlex, then approve <span class="mono">192.168.1.0/24</span> subnet route.</span>
+          </div>
+          <a class="btn primary" href="${escapeHtml(ts.authUrl)}" target="_blank" rel="noopener">Sign In to Tailscale ↗</a>
+        `;
+      } else if (ts.installed && ts.backendState === "Running") {
+        tsBanner.className = "banner ts-ok";
+        tsBanner.style.display = "flex";
+        const routeStr = Array.isArray(ts.routes) && ts.routes.length ? ts.routes.join(", ") : "pending route approval";
+        tsBanner.innerHTML = `
+          <div class="banner-left">
+            <strong>Tailscale Online</strong>
+            <span class="banner-meta mono">${escapeHtml(ts.selfIp || "")} ${ts.magicDns ? "· " + escapeHtml(ts.magicDns) : ""} · Routes: ${escapeHtml(routeStr)}</span>
+          </div>
+          <span class="banner-meta">${ts.peersOnline || 0} peer(s) online</span>
+        `;
+      } else {
+        tsBanner.style.display = "none";
+      }
+
+      // HTTPS Pages fallback banner when no HTTPS live API endpoint is reachable
+      const syncBanner = document.getElementById("pwaSyncBanner");
+      if (!isHostedOnOptiPlex && !isLive) {
+        syncBanner.className = "banner";
+        syncBanner.style.display = "flex";
+        syncBanner.innerHTML = `
+          <div class="banner-left">
+            <strong>PWA Offline / Snapshot Mode</strong>
+            <span class="banner-meta">Browsers block HTTPS pages from fetching HTTP LAN APIs directly. Tap to open the live OptiPlex hub over LAN/Tailscale:</span>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="http://192.168.1.152:8788">Open 192.168.1.152:8788 ↗</a>
+            <a class="btn" href="http://lan.local">Open lan.local ↗</a>
+          </div>
+        `;
+      } else {
+        syncBanner.style.display = "none";
+      }
+
+      // Category chips
+      const cats = ["All", "Pinned", "OptiPlex", "Network", "Smart Home", "Cameras", "AV & TVs", "Discovered"];
+      const counts = { All: devices.length, Pinned: devices.filter((d) => d.pinned).length };
+      for (const c of cats.slice(2)) counts[c] = devices.filter((d) => d.category === c).length;
+
+      const chipsEl = document.getElementById("categoryChips");
+      chipsEl.innerHTML = cats
+        .filter((c) => c === "All" || c === "Pinned" || counts[c] > 0)
+        .map(
+          (c) =>
+            `<button type="button" class="chip ${activeCategory === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)} <span class="cnt">${counts[c]}</span></button>`
+        )
+        .join("");
+
+      // Filtered devices
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = devices.filter((d) => {
+        if (activeCategory === "Pinned" && !d.pinned) return false;
+        if (activeCategory !== "All" && activeCategory !== "Pinned" && d.category !== activeCategory) return false;
+        if (!q) return true;
+        const hay = [
+          d.name,
+          d.category,
+          d.ip,
+          d.port,
+          d.localHost,
+          d.notes,
+          d.httpTitle,
+          d.mac,
+          d.links?.ipUrl,
+          d.links?.localUrl,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(q);
+      });
+
+      const grid = document.getElementById("deviceGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty">No matching devices for <strong>${escapeHtml(searchQuery || activeCategory)}</strong>.</div>`;
+      } else {
+        grid.innerHTML = filtered.map((d) => renderCard(d)).join("");
+      }
+
+      // Scan metadata
+      const meta = document.getElementById("scanMeta");
+      const when = state.scannedAt ? new Date(state.scannedAt).toLocaleTimeString() : "Snapshot";
+      const onlineCnt = devices.filter((d) => d.online).length;
+      meta.textContent = `${onlineCnt}/${devices.length} online · Last scan: ${when}${state.scanDurationMs ? ` (${state.scanDurationMs} ms)` : ""}`;
+    }
+
+    function renderCard(d) {
+      const primary = resolvePrimaryLink(d);
+      const links = d.links || {};
+      const badges = [];
+      if (links.localUrl) badges.push({ label: links.localUrl, url: links.localUrl, http: true });
+      if (links.ipUrl) badges.push({ label: links.ipUrl, url: links.ipUrl, http: d.scheme === "http" || d.scheme === "https" });
+      if (links.tailscaleUrl) badges.push({ label: links.tailscaleUrl, url: links.tailscaleUrl, http: true });
+      for (const ex of d.extraLinks || []) {
+        badges.push({ label: `${ex.label} · ${ex.url}`, url: ex.url, http: ex.kind === "http" });
+      }
+
+      const primaryHtml = primary.url
+        ? primary.isHttp
+          ? `<a class="primary-link" href="${escapeHtml(primary.url)}" target="_blank" rel="noopener"><span>${escapeHtml(primary.url)}</span><span>↗</span></a>`
+          : `<button type="button" class="primary-link copy-only" data-copy="${escapeHtml(primary.url)}"><span>${escapeHtml(primary.url)}</span><span>Copy</span></button>`
+        : "";
+
+      const pillsHtml = badges
+        .map((b) => {
+          const inner = b.http
+            ? `<a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" title="${escapeHtml(b.url)}">${escapeHtml(b.label)}</a>`
+            : `<button type="button" class="addr" data-copy="${escapeHtml(b.url)}" title="${escapeHtml(b.url)}">${escapeHtml(b.label)}</button>`;
+          return `<div class="link-pill">${inner}<button type="button" class="copy-mini" data-copy="${escapeHtml(b.url)}" title="Copy">⧉</button></div>`;
+        })
+        .join("");
+
+      return `
+        <article class="card ${d.pinned ? "pinned" : ""}" data-id="${escapeHtml(d.id)}">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-title">
+                <span class="status-dot ${d.online ? "online" : ""}" title="${d.online ? "Online" : "Offline"}"></span>
+                <span>${escapeHtml(d.name)}</span>
+              </div>
+              <div class="card-sub">
+                <span class="tag">${escapeHtml(d.category)}</span>
+                ${d.latencyMs ? `<span class="tag latency mono">${d.latencyMs}ms</span>` : ""}
+                ${d.ipChanged ? `<span class="tag ipchg">IP updated</span>` : ""}
+                ${d.mac ? `<span class="mono">${escapeHtml(d.mac)}</span>` : ""}
+              </div>
+            </div>
+            <div class="card-tools">
+              <button type="button" class="icon-btn ${d.pinned ? "pinned" : ""}" data-action="pin" data-id="${escapeHtml(d.id)}" title="${d.pinned ? "Unpin" : "Pin"}">${d.pinned ? "★" : "☆"}</button>
+              <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(d.id)}" title="Edit">✎</button>
+            </div>
+          </div>
+          ${d.notes ? `<div class="notes">${escapeHtml(d.notes)}</div>` : ""}
+          ${primaryHtml}
+          <div class="link-pills">${pillsHtml}</div>
+        </article>
+      `;
+    }
+
+    async function fetchLiveDevices() {
+      if (!apiBase) return false;
+      if (location.protocol === "https:" && apiBase.startsWith("http://")) return false;
+      try {
+        const res = await fetch(`${apiBase}/api/devices`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state = data;
+        isLive = true;
+        saveSnapshot(data);
+        render();
+        connectSse();
+        return true;
+      } catch {
+        isLive = false;
+        render();
+        return false;
+      }
+    }
+
+    function connectSse() {
+      if (!apiBase || sseSource) return;
+      if (location.protocol === "https:" && apiBase.startsWith("http://")) return;
+      try {
+        sseSource = new EventSource(`${apiBase}/api/events`);
+        sseSource.addEventListener("scan", (ev) => {
+          try {
+            const data = JSON.parse(ev.data);
+            state = data;
+            isLive = true;
+            saveSnapshot(data);
+            render();
+          } catch {}
+        });
+        sseSource.onerror = () => {
+          isLive = false;
+          render();
+        };
+      } catch {}
+    }
+
+    async function triggerScan() {
+      const btn = document.getElementById("scanBtn");
+      if (!apiBase || (location.protocol === "https:" && apiBase.startsWith("http://"))) {
+        showToast("Open http://192.168.1.152:8788 or set HTTPS API to live-scan");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Scanning…";
+      try {
+        const res = await fetch(`${apiBase}/api/scan`, { method: "POST" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state = await res.json();
+        isLive = true;
+        saveSnapshot(state);
+        render();
+        showToast(`Scan complete (${state.scanDurationMs} ms)`);
+      } catch (err) {
+        showToast(`Scan failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Scan Now";
+      }
+    }
+
+    function openDeviceModal(dev = null) {
+      const modal = document.getElementById("deviceModal");
+      document.getElementById("modalTitle").textContent = dev ? `Edit ${dev.name}` : "Add Device";
+      document.getElementById("fId").value = dev ? dev.id : "";
+      document.getElementById("fName").value = dev ? dev.name : "";
+      document.getElementById("fCategory").value = dev ? dev.category : "Smart Home";
+      document.getElementById("fScheme").value = dev ? (dev.scheme || "http") : "http";
+      document.getElementById("fIp").value = dev ? (dev.ip || "192.168.1.") : "192.168.1.";
+      document.getElementById("fPort").value = dev && dev.port !== undefined ? dev.port : 80;
+      document.getElementById("fLocalHost").value = dev ? (dev.localHost || "") : "";
+      document.getElementById("fLocalPort").value = dev && dev.localPort ? dev.localPort : 80;
+      document.getElementById("fNotes").value = dev ? (dev.notes || "") : "";
+      document.getElementById("fPinned").checked = dev ? Boolean(dev.pinned) : true;
+      document.getElementById("deleteDevBtn").style.display = dev && (dev.source === "custom" || dev.source === "discovered") ? "inline-flex" : "none";
+      modal.showModal();
+    }
+
+    async function saveDeviceForm(ev) {
+      ev.preventDefault();
+      if (!isLive) {
+        showToast("Connect to OptiPlex hub to save edits");
+        return;
+      }
+      const payload = {
+        id: document.getElementById("fId").value || undefined,
+        name: document.getElementById("fName").value,
+        category: document.getElementById("fCategory").value,
+        scheme: document.getElementById("fScheme").value,
+        ip: document.getElementById("fIp").value,
+        port: Number(document.getElementById("fPort").value || 0),
+        localHost: document.getElementById("fLocalHost").value,
+        localPort: Number(document.getElementById("fLocalPort").value || 80),
+        notes: document.getElementById("fNotes").value,
+        pinned: document.getElementById("fPinned").checked,
+      };
+      const res = await fetch(`${apiBase}/api/devices/custom`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      if (out.ok && out.state) {
+        state = out.state;
+        saveSnapshot(state);
+        render();
+        document.getElementById("deviceModal").close();
+        showToast("Device saved");
+      } else {
+        showToast(out.error || "Save failed");
+      }
+    }
+
+    async function togglePin(id) {
+      const dev = (state.devices || []).find((d) => d.id === id);
+      if (!dev) return;
+      if (!isLive) {
+        showToast("Open live hub to persist pins");
+        return;
+      }
+      const res = await fetch(`${apiBase}/api/devices/custom`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: dev.id,
+          name: dev.name,
+          category: dev.category,
+          ip: dev.ip,
+          port: dev.port,
+          scheme: dev.scheme,
+          localHost: dev.localHost || "",
+          localPort: dev.localPort || 80,
+          notes: dev.notes || "",
+          pinned: !dev.pinned,
+        }),
+      });
+      const out = await res.json();
+      if (out.ok && out.state) {
+        state = out.state;
+        saveSnapshot(state);
+        render();
+        showToast(dev.pinned ? "Unpinned" : "Pinned to top");
+      }
+    }
+
+    // Event bindings
+    document.querySelectorAll(".seg button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        linkMode = btn.dataset.mode;
+        localStorage.setItem(STORAGE_MODE_KEY, linkMode);
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+    document.getElementById("clearSearch").addEventListener("click", () => {
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      render();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+      }
+    });
+
+    document.getElementById("categoryChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      activeCategory = chip.dataset.cat;
+      render();
+    });
+
+    document.getElementById("deviceGrid").addEventListener("click", (e) => {
+      const copyEl = e.target.closest("[data-copy]");
+      if (copyEl) {
+        e.preventDefault();
+        copyText(copyEl.dataset.copy);
+        return;
+      }
+      const actEl = e.target.closest("[data-action]");
+      if (actEl) {
+        const id = actEl.dataset.id;
+        const dev = (state.devices || []).find((d) => d.id === id);
+        if (actEl.dataset.action === "pin") togglePin(id);
+        if (actEl.dataset.action === "edit" && dev) openDeviceModal(dev);
+      }
+    });
+
+    document.getElementById("scanBtn").addEventListener("click", triggerScan);
+    document.getElementById("addBtn").addEventListener("click", () => openDeviceModal(null));
+    document.getElementById("deviceForm").addEventListener("submit", saveDeviceForm);
+    document.getElementById("deleteDevBtn").addEventListener("click", async () => {
+      const id = document.getElementById("fId").value;
+      if (!id || !isLive) return;
+      const res = await fetch(`${apiBase}/api/devices/custom/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const out = await res.json();
+      if (out.ok && out.state) {
+        state = out.state;
+        saveSnapshot(state);
+        render();
+        document.getElementById("deviceModal").close();
+        showToast("Removed");
+      }
+    });
+
+    document.getElementById("syncBtn").addEventListener("click", () => {
+      document.getElementById("fApiBase").value = apiBase;
+      const shareBox = document.getElementById("syncShareBox");
+      if (isLive && (state.devices || []).length) {
+        const encoded = encodeBase64UrlJson(buildCompactSyncPayload());
+        document.getElementById("pushToPwaLink").href = `${PWA_PAGES_URL}#sync=${encoded}`;
+        shareBox.style.display = "flex";
+      } else {
+        shareBox.style.display = "none";
+      }
+      document.getElementById("syncModal").showModal();
+    });
+
+    document.getElementById("syncForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = document.getElementById("fApiBase").value.trim().replace(/\/+$/, "");
+      apiBase = val;
+      if (val) localStorage.setItem(STORAGE_API_KEY, val);
+      else localStorage.removeItem(STORAGE_API_KEY);
+      if (sseSource) {
+        sseSource.close();
+        sseSource = null;
+      }
+      document.getElementById("syncModal").close();
+      const ok = await fetchLiveDevices();
+      showToast(ok ? "Connected to live OptiPlex API" : "Saved API URL");
+    });
+
+    document.getElementById("clearApiBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_API_KEY);
+      apiBase = isHostedOnOptiPlex ? location.origin : "";
+      document.getElementById("fApiBase").value = apiBase;
+      showToast("API URL reset");
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    ingestHashSync();
+    render();
+    fetchLiveDevices();
+  </script>
+</body>
+</html>
