@@ -574,6 +574,7 @@
             <button type="button" data-mode="ip">IP</button>
             <button type="button" data-mode="local">.local</button>
           </div>
+          <a id="wifiControlBtn" class="btn" href="https://optiplex.tail985e99.ts.net/wifi/" title="Turn Wi-Fi OFF/ON on Verizon & Archer">Wi-Fi</a>
           <button type="button" id="scanBtn" class="btn primary">Scan Now</button>
           <button type="button" id="addBtn" class="btn">+ Add</button>
           <button type="button" id="syncBtn" class="btn" title="Sync to Phone PWA / Settings">Sync</button>
@@ -600,7 +601,7 @@
       <div>
         <span id="scanMeta">Waiting for scan…</span>
       </div>
-      <div class="mono">Rev v1.1 — 2026-11-30 08:24</div>
+      <div class="mono">Rev v1.2 — 2026-12-14 07:48</div>
     </footer>
   </main>
 
@@ -731,7 +732,27 @@
           pinned: true,
           online: true,
           notes: "Open directly over home Wi-Fi or Tailscale VPN for live scanning",
-          links: { ipUrl: "http://192.168.1.152:8788", localUrl: "http://lan.local", tailscaleUrl: "" }
+          links: { ipUrl: "http://192.168.1.152:8788", localUrl: "http://lan.local", tailscaleUrl: "https://optiplex.tail985e99.ts.net" }
+        },
+        {
+          id: "wifi-control",
+          name: "Home Wi-Fi Control",
+          category: "Network",
+          ip: "192.168.1.152",
+          port: 8788,
+          path: "/wifi/",
+          scheme: "http",
+          localHost: "lan.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          preferTailscaleHttps: true,
+          notes: "Wi-Fi OFF/ON kill switch for Verizon CR1000B & TP-Link Archer AX10",
+          links: {
+            ipUrl: "http://192.168.1.152:8788/wifi/",
+            localUrl: "http://lan.local/wifi/",
+            tailscaleUrl: "https://optiplex.tail985e99.ts.net/wifi/"
+          }
         },
         {
           id: "armory-fit-hub",
@@ -891,7 +912,10 @@
         linkMode === "local" ||
         (linkMode === "auto" && location.hostname.endsWith(".local") && Boolean(links.localUrl));
       const preferTs =
-        linkMode === "auto" && /\.ts\.net$/i.test(location.hostname) && Boolean(links.tailscaleUrl);
+        linkMode === "auto" &&
+        Boolean(links.tailscaleUrl) &&
+        (/\.ts\.net$/i.test(location.hostname) ||
+          ((dev.preferTailscaleHttps || dev.id === "wifi-control") && location.protocol === "https:"));
 
       let url = "";
       if (preferTs && links.tailscaleUrl) url = links.tailscaleUrl;
@@ -1349,6 +1373,18 @@
       document.getElementById("fApiBase").value = apiBase;
       showToast("API URL reset");
     });
+
+    const wifiBtn = document.getElementById("wifiControlBtn");
+    if (wifiBtn) {
+      const h = location.hostname;
+      const sameHost =
+        h.endsWith(".ts.net") ||
+        h === "lan.local" ||
+        h === "192.168.1.152" ||
+        h === "localhost" ||
+        h === "127.0.0.1";
+      wifiBtn.href = sameHost ? "./wifi/" : "https://optiplex.tail985e99.ts.net/wifi/";
+    }
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
