@@ -574,7 +574,7 @@
             <button type="button" data-mode="ip">IP</button>
             <button type="button" data-mode="local">.local</button>
           </div>
-          <a id="wifiControlBtn" class="btn" href="https://optiplex.tail985e99.ts.net/wifi/" title="Turn Wi-Fi OFF/ON on Verizon & Archer">Wi-Fi</a>
+          <a id="wifiControlBtn" class="btn" href="http://192.168.1.152:8788/wifi/" title="Turn Wi-Fi OFF/ON on Verizon & Archer">Wi-Fi</a>
           <button type="button" id="scanBtn" class="btn primary">Scan Now</button>
           <button type="button" id="addBtn" class="btn">+ Add</button>
           <button type="button" id="syncBtn" class="btn" title="Sync to Phone PWA / Settings">Sync</button>
@@ -601,7 +601,7 @@
       <div>
         <span id="scanMeta">Waiting for scan…</span>
       </div>
-      <div class="mono">Rev v1.2 — 2026-12-14 07:48</div>
+      <div class="mono">Rev v1.3 — 2026-12-19 08:28</div>
     </footer>
   </main>
 
@@ -746,12 +746,31 @@
           localPort: 80,
           pinned: true,
           online: true,
-          preferTailscaleHttps: true,
           notes: "Wi-Fi OFF/ON kill switch for Verizon CR1000B & TP-Link Archer AX10",
           links: {
             ipUrl: "http://192.168.1.152:8788/wifi/",
             localUrl: "http://lan.local/wifi/",
             tailscaleUrl: "https://optiplex.tail985e99.ts.net/wifi/"
+          }
+        },
+        {
+          id: "jas-clips-live",
+          name: "JAS Clips & Live Feed",
+          category: "OptiPlex",
+          ip: "192.168.1.152",
+          port: 8795,
+          scheme: "http",
+          pinned: true,
+          online: true,
+          notes: "JAS Saved Streams, Live OCR Play-by-Play & Bid Reveal Scrubber (:8795)",
+          extraLinks: [
+            { label: "Live Feed", url: "http://192.168.1.152:8795/live-feed", kind: "http" },
+            { label: "Bid Scrubber", url: "http://192.168.1.152:8795/bid-scrubber", kind: "http" }
+          ],
+          links: {
+            ipUrl: "http://192.168.1.152:8795",
+            localUrl: "",
+            tailscaleUrl: "https://optiplex.tail985e99.ts.net/jas-clips/"
           }
         },
         {
@@ -914,8 +933,7 @@
       const preferTs =
         linkMode === "auto" &&
         Boolean(links.tailscaleUrl) &&
-        (/\.ts\.net$/i.test(location.hostname) ||
-          ((dev.preferTailscaleHttps || dev.id === "wifi-control") && location.protocol === "https:"));
+        /\.ts\.net$/i.test(location.hostname);
 
       let url = "";
       if (preferTs && links.tailscaleUrl) url = links.tailscaleUrl;
@@ -1383,7 +1401,7 @@
         h === "192.168.1.152" ||
         h === "localhost" ||
         h === "127.0.0.1";
-      wifiBtn.href = sameHost ? "./wifi/" : "https://optiplex.tail985e99.ts.net/wifi/";
+      wifiBtn.href = sameHost ? "./wifi/" : "http://192.168.1.152:8788/wifi/";
     }
 
     if ("serviceWorker" in navigator) {
