@@ -574,7 +574,8 @@
             <button type="button" data-mode="ip">IP</button>
             <button type="button" data-mode="local">.local</button>
           </div>
-          <a id="wifiControlBtn" class="btn" href="http://192.168.1.152:8788/wifi/" title="Turn Wi-Fi OFF/ON on Verizon & Archer">Wi-Fi</a>
+          <a id="wifiControlBtn" class="btn" href="https://optiplex.tail985e99.ts.net/wifi/" title="Turn Wi-Fi OFF/ON on Verizon & Archer">Wi-Fi</a>
+          <a id="printerBtn" class="btn" href="https://optiplex.tail985e99.ts.net/printer/" title="Adventurer 5M Pro Live Monitor & Bed Cam">Printer</a>
           <button type="button" id="scanBtn" class="btn primary">Scan Now</button>
           <button type="button" id="addBtn" class="btn">+ Add</button>
           <button type="button" id="syncBtn" class="btn" title="Sync to Phone PWA / Settings">Sync</button>
@@ -601,7 +602,7 @@
       <div>
         <span id="scanMeta">Waiting for scan…</span>
       </div>
-      <div class="mono">Rev v1.3 — 2026-12-19 08:28</div>
+      <div class="mono">Rev v1.4 — 2026-12-25 14:05</div>
     </footer>
   </main>
 
@@ -709,6 +710,7 @@
 
   <script>
     const PWA_PAGES_URL = "https://davefroriep.github.io/lan-hub/";
+    const DEFAULT_TAILSCALE_API = "https://optiplex.tail985e99.ts.net";
     const STORAGE_SNAPSHOT_KEY = "lan_hub_snapshot_v1";
     const STORAGE_API_KEY = "lan_hub_api_base_v1";
     const STORAGE_MODE_KEY = "lan_hub_link_mode_v1";
@@ -751,6 +753,28 @@
             ipUrl: "http://192.168.1.152:8788/wifi/",
             localUrl: "http://lan.local/wifi/",
             tailscaleUrl: "https://optiplex.tail985e99.ts.net/wifi/"
+          }
+        },
+        {
+          id: "adventurer-5m-pro",
+          name: "Adventurer 5M Pro (3D Printer)",
+          category: "OptiPlex",
+          ip: "192.168.1.152",
+          port: 8788,
+          path: "/printer/",
+          scheme: "http",
+          localHost: "lan.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "Live bed camera proxy, ETA, layer progress, temps, controls & ntfy finish alerts (192.168.1.20)",
+          extraLinks: [
+            { label: "Raw Cam (LAN)", url: "http://192.168.1.20:8080/?action=stream", kind: "http" }
+          ],
+          links: {
+            ipUrl: "http://192.168.1.152:8788/printer/",
+            localUrl: "http://lan.local/printer/",
+            tailscaleUrl: "https://optiplex.tail985e99.ts.net/printer/"
           }
         },
         {
@@ -822,18 +846,38 @@
       location.hostname === "localhost" ||
       location.hostname === "127.0.0.1";
 
-    let apiBase = isHostedOnOptiPlex ? location.origin : (localStorage.getItem(STORAGE_API_KEY) || "");
+    function resolveInitialApiBase() {
+      if (isHostedOnOptiPlex) return location.origin;
+      const saved = (localStorage.getItem(STORAGE_API_KEY) || "").trim().replace(/\/+$/, "");
+      if (saved && !(location.protocol === "https:" && saved.startsWith("http://"))) {
+        return saved;
+      }
+      return DEFAULT_TAILSCALE_API;
+    }
+
+    let apiBase = resolveInitialApiBase();
     let linkMode = localStorage.getItem(STORAGE_MODE_KEY) || (isHostedOnOptiPlex && location.hostname.endsWith(".local") ? "local" : "auto");
     let activeCategory = "All";
     let searchQuery = "";
     let state = loadSavedSnapshot() || STARTER_FALLBACK;
     let isLive = false;
     let sseSource = null;
+    let sseRetryTimer = null;
 
     function loadSavedSnapshot() {
       try {
         const raw = localStorage.getItem(STORAGE_SNAPSHOT_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.devices)) {
+          const existingIds = new Set(parsed.devices.map((d) => d.id));
+          for (const starter of STARTER_FALLBACK.devices) {
+            if (!existingIds.has(starter.id)) {
+              parsed.devices.unshift(starter);
+            }
+          }
+        }
+        return parsed;
       } catch {
         return null;
       }
@@ -933,7 +977,7 @@
       const preferTs =
         linkMode === "auto" &&
         Boolean(links.tailscaleUrl) &&
-        /\.ts\.net$/i.test(location.hostname);
+        (/\.ts\.net$/i.test(location.hostname) || /\.ts\.net$/i.test(apiBase));
 
       let url = "";
       if (preferTs && links.tailscaleUrl) url = links.tailscaleUrl;
@@ -1019,24 +1063,30 @@
         tsBanner.style.display = "none";
       }
 
-      // HTTPS Pages fallback banner when no HTTPS live API endpoint is reachable
+      // HTTPS Pages fallback banner when OptiPlex Tailscale HTTPS API is not currently reachable
       const syncBanner = document.getElementById("pwaSyncBanner");
       if (!isHostedOnOptiPlex && !isLive) {
         syncBanner.className = "banner";
         syncBanner.style.display = "flex";
         syncBanner.innerHTML = `
           <div class="banner-left">
-            <strong>PWA Offline / Snapshot Mode</strong>
-            <span class="banner-meta">Browsers block HTTPS pages from fetching HTTP LAN APIs directly. Tap to open the live OptiPlex hub over LAN/Tailscale:</span>
+            <strong>Showing Cached Snapshot</strong>
+            <span class="banner-meta">Connect Tailscale VPN for live refresh from <span class="mono">${escapeHtml(apiBase || DEFAULT_TAILSCALE_API)}</span>, or open directly on home Wi-Fi:</span>
           </div>
           <div class="actions">
-            <a class="btn primary" href="http://192.168.1.152:8788">Open 192.168.1.152:8788 ↗</a>
-            <a class="btn" href="http://lan.local">Open lan.local ↗</a>
+            <button type="button" id="retryLiveBtn" class="btn primary">Retry Live</button>
+            <a class="btn" href="${escapeHtml(DEFAULT_TAILSCALE_API)}">Open Tailscale Hub ↗</a>
+            <a class="btn" href="http://192.168.1.152:8788">192.168.1.152:8788 ↗</a>
           </div>
         `;
+        const retryBtn = document.getElementById("retryLiveBtn");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", () => fetchLiveDevices());
+        }
       } else {
         syncBanner.style.display = "none";
       }
+      updateQuickNavLinks();
 
       // Category chips
       const cats = ["All", "Pinned", "OptiPlex", "Network", "Smart Home", "Cameras", "AV & TVs", "Discovered"];
@@ -1164,8 +1214,13 @@
     }
 
     function connectSse() {
-      if (!apiBase || sseSource) return;
+      if (!apiBase) return;
       if (location.protocol === "https:" && apiBase.startsWith("http://")) return;
+      if (sseSource && sseSource.readyState !== EventSource.CLOSED) return;
+      if (sseRetryTimer) {
+        clearTimeout(sseRetryTimer);
+        sseRetryTimer = null;
+      }
       try {
         sseSource = new EventSource(`${apiBase}/api/events`);
         sseSource.addEventListener("scan", (ev) => {
@@ -1180,6 +1235,16 @@
         sseSource.onerror = () => {
           isLive = false;
           render();
+          if (sseSource) {
+            try { sseSource.close(); } catch {}
+            sseSource = null;
+          }
+          if (!sseRetryTimer) {
+            sseRetryTimer = setTimeout(() => {
+              sseRetryTimer = null;
+              if (document.visibilityState === "visible") fetchLiveDevices();
+            }, 8000);
+          }
         };
       } catch {}
     }
@@ -1387,13 +1452,17 @@
 
     document.getElementById("clearApiBtn").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_API_KEY);
-      apiBase = isHostedOnOptiPlex ? location.origin : "";
+      apiBase = isHostedOnOptiPlex ? location.origin : DEFAULT_TAILSCALE_API;
       document.getElementById("fApiBase").value = apiBase;
-      showToast("API URL reset");
+      if (sseSource) {
+        try { sseSource.close(); } catch {}
+        sseSource = null;
+      }
+      fetchLiveDevices();
+      showToast("API URL reset to default");
     });
 
-    const wifiBtn = document.getElementById("wifiControlBtn");
-    if (wifiBtn) {
+    function updateQuickNavLinks() {
       const h = location.hostname;
       const sameHost =
         h.endsWith(".ts.net") ||
@@ -1401,14 +1470,53 @@
         h === "192.168.1.152" ||
         h === "localhost" ||
         h === "127.0.0.1";
-      wifiBtn.href = sameHost ? "./wifi/" : "http://192.168.1.152:8788/wifi/";
+      let base = "";
+      if (sameHost) {
+        base = ".";
+      } else if (linkMode === "local") {
+        base = "http://lan.local";
+      } else if (linkMode === "ip") {
+        base = "http://192.168.1.152:8788";
+      } else {
+        base = apiBase || DEFAULT_TAILSCALE_API;
+      }
+      const wifiBtn = document.getElementById("wifiControlBtn");
+      if (wifiBtn) wifiBtn.href = `${base}/wifi/`;
+      const printerBtn = document.getElementById("printerBtn");
+      if (printerBtn) printerBtn.href = `${base}/printer/`;
     }
 
+    let swRegRef = null;
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || swReloading) return;
+        swReloading = true;
+        location.reload();
+      });
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          swRegRef = reg;
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        swRegRef?.update().catch(() => {});
+        fetchLiveDevices();
+      }
+    });
+    window.addEventListener("online", () => {
+      swRegRef?.update().catch(() => {});
+      fetchLiveDevices();
+    });
 
     ingestHashSync();
+    updateQuickNavLinks();
     render();
     fetchLiveDevices();
   </script>

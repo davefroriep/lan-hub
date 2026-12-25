@@ -1,4 +1,4 @@
-const CACHE_NAME = "lan-hub-v4";
+const CACHE_NAME = "lan-hub-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -27,13 +27,14 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Never intercept live API or SSE streams
+  // Never intercept cross-origin APIs (e.g. Tailscale Serve) or local live API/SSE streams
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  // Network-first for HTML/shell so updates arrive immediately, with offline cache fallback
+  // Network-first for HTML/shell so updates arrive immediately, bypassing HTTP max-age caches
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/") {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
