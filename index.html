@@ -602,7 +602,7 @@
       <div>
         <span id="scanMeta">Waiting for scan…</span>
       </div>
-      <div class="mono">Rev v1.4 — 2026-12-25 14:05</div>
+      <div class="mono">Rev v1.5 — 2026-12-27 08:58</div>
     </footer>
   </main>
 
@@ -623,8 +623,9 @@
           Category
           <select id="fCategory">
             <option>OptiPlex</option>
-            <option>Network</option>
+            <option>Gym Hardware</option>
             <option>Smart Home</option>
+            <option>Network</option>
             <option>Cameras</option>
             <option>AV & TVs</option>
             <option>Discovered</option>
@@ -824,6 +825,69 @@
           online: true,
           notes: "Google Home Matter Bridge & Media Server",
           links: { ipUrl: "http://192.168.1.152:8787", localUrl: "http://matter.local", tailscaleUrl: "" }
+        },
+        {
+          id: "t101-upper-master",
+          name: "SmartTread Top Brain (T101 Upper S3)",
+          category: "Gym Hardware",
+          ip: "192.168.1.10",
+          port: 80,
+          scheme: "http",
+          localHost: "t101-upper.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "ESP32-S3 Auto-Tread opto controller, pulse tester & 1 Hz run trace logger",
+          extraLinks: [
+            { label: "Run Trace Log", url: "http://192.168.1.10/api/log", kind: "http" },
+            { label: "Trace CSV", url: "http://192.168.1.10/api/log?csv=1", kind: "http" }
+          ],
+          links: { ipUrl: "http://192.168.1.10", localUrl: "http://t101-upper.local", tailscaleUrl: "" }
+        },
+        {
+          id: "t101-deck-pod",
+          name: "SmartTread Bottom Brain (T101 Deck C6)",
+          category: "Gym Hardware",
+          ip: "192.168.1.9",
+          port: 80,
+          scheme: "http",
+          localHost: "Treadmill-C6-Pod.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "XIAO ESP32-C6 belt speed & incline sensor pod (BLE FTMS + LAN failover)",
+          extraLinks: [
+            { label: "Hall Diag", url: "http://192.168.1.9/diag", kind: "http" }
+          ],
+          links: { ipUrl: "http://192.168.1.9", localUrl: "http://Treadmill-C6-Pod.local", tailscaleUrl: "" }
+        },
+        {
+          id: "assault-airbike",
+          name: "Assault AirBike (ESP32-C6)",
+          category: "Gym Hardware",
+          ip: "192.168.1.240",
+          port: 80,
+          scheme: "http",
+          localHost: "AssaultBike.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "XIAO ESP32-C6 Hall RPM/watts sensor (BLE NUS + Web OTA)",
+          links: { ipUrl: "http://192.168.1.240", localUrl: "http://AssaultBike.local", tailscaleUrl: "" }
+        },
+        {
+          id: "smart-fogger",
+          name: "Smart Fogger & Gym RGB (ESP32-C6)",
+          category: "Gym Hardware",
+          ip: "192.168.1.21",
+          port: 80,
+          scheme: "http",
+          localHost: "fx.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          notes: "XIAO ESP32-C6 Smart Fogger v3.1 & WS2812E Theater FX",
+          links: { ipUrl: "http://192.168.1.21", localUrl: "http://fx.local", tailscaleUrl: "" }
         },
         {
           id: "verizon-router",
@@ -1089,7 +1153,10 @@
       updateQuickNavLinks();
 
       // Category chips
-      const cats = ["All", "Pinned", "OptiPlex", "Network", "Smart Home", "Cameras", "AV & TVs", "Discovered"];
+      const cats = ["All", "Pinned", "OptiPlex", "Gym Hardware", "Smart Home", "Network", "Cameras", "AV & TVs", "Discovered"];
+      for (const d of devices) {
+        if (d.category && !cats.includes(d.category)) cats.push(d.category);
+      }
       const counts = { All: devices.length, Pinned: devices.filter((d) => d.pinned).length };
       for (const c of cats.slice(2)) counts[c] = devices.filter((d) => d.category === c).length;
 
