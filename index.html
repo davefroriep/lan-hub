@@ -792,7 +792,7 @@
 
     <footer class="footer">
       <div id="scanMeta">Waiting for scan…</div>
-      <div class="mono">Rev v2.1 — 2026-12-27 22:04</div>
+      <div class="mono">Rev v2.2 — 2026-12-28 11:15</div>
     </footer>
   </main>
 
@@ -1090,6 +1090,7 @@
           online: true,
           primaryLabel: "Saved Streams Gallery",
           extraLinks: [
+            { label: "Jersey All Stars Hub", url: "https://davefroriep.github.io/jas-hub/", kind: "http" },
             { label: "Live Feed", url: "http://192.168.1.152:8795/live-feed", kind: "http" },
             { label: "Bid Scrubber", url: "http://192.168.1.152:8795/bid-scrubber", kind: "http" },
           ],
@@ -1146,15 +1147,22 @@
         },
         {
           id: "pwa-jas-hub",
-          name: "JAS Cheer Hub",
+          name: "Jersey All Stars",
+          shortName: "Jersey All Stars",
           icon: "📣",
           category: "Web Apps",
           scheme: "https",
           externalUrl: "https://davefroriep.github.io/jas-hub/",
-          pinned: false,
+          pinned: true,
           online: true,
-          primaryLabel: "Open JAS Hub",
-          notes: "2026–2027 Cheer schedule, livestream & clips PWA",
+          primaryLabel: "Open Jersey All Stars",
+          extraLinks: [
+            { label: "Coach Sheet", url: "https://davefroriep.github.io/jas-hub/coach-sheet.html", kind: "http" },
+            { label: "Saved Streams", url: "http://192.168.1.152:8795", kind: "http" },
+            { label: "Live Feed", url: "http://192.168.1.152:8795/live-feed", kind: "http" },
+            { label: "Bid Scrubber", url: "http://192.168.1.152:8795/bid-scrubber", kind: "http" },
+          ],
+          notes: "2026–2027 Cheer competition hub, schedules, coach sheet & clips",
           links: { externalUrl: "https://davefroriep.github.io/jas-hub/", primaryUrl: "https://davefroriep.github.io/jas-hub/" }
         }
       ]
