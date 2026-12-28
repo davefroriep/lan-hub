@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#090d14" />
   <title>Home LAN Hub</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --surface-2: #1a2333;
-      --border: rgba(148, 163, 184, 0.16);
+      --bg: #090d14;
+      --surface: #111827;
+      --surface-2: #182234;
+      --surface-hover: #1e2b42;
+      --border: rgba(148, 163, 184, 0.14);
       --border-hi: rgba(34, 211, 238, 0.42);
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -22,7 +23,8 @@
       --emerald: #34d399;
       --amber: #fbbf24;
       --rose: #fb7185;
-      --radius: 14px;
+      --indigo: #818cf8;
+      --radius: 13px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
@@ -31,88 +33,87 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(1200px 600px at 15% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
-                  radial-gradient(900px 500px at 90% 0%, rgba(52, 211, 153, 0.06), transparent 55%),
-                  var(--bg);
+      background:
+        radial-gradient(900px 420px at 10% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
+        radial-gradient(800px 380px at 90% -5%, rgba(52, 211, 153, 0.06), transparent 55%),
+        var(--bg);
       color: var(--text);
       font-family: var(--sans);
       min-height: 100vh;
+      overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
 
     a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; cursor: pointer; }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px 14px 72px;
-    }
-
-    /* Top Header */
+    /* Compact Sticky Header */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 15, 23, 0.88);
+      background: rgba(9, 13, 20, 0.9);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      margin: 0 0 14px;
-      padding: 12px 14px;
+      padding: 10px 12px 9px;
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
     .brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.12rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 750;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 3px 9px;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
       background: rgba(52, 211, 153, 0.12);
       border: 1px solid rgba(52, 211, 153, 0.32);
       color: var(--emerald);
+      flex-shrink: 0;
     }
 
     .live-pill.cached {
@@ -122,68 +123,57 @@
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: currentColor;
-      box-shadow: 0 0 8px currentColor;
+      box-shadow: 0 0 6px currentColor;
     }
 
-    .actions {
+    .top-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .seg {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
-    }
-
-    .seg button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 5px 9px;
-      border-radius: 7px;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .seg button.active {
-      background: rgba(34, 211, 238, 0.18);
-      color: var(--cyan);
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 7px 11px;
-      border-radius: 10px;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      padding: 6px 10px;
+      border-radius: 9px;
+      transition: border-color 0.14s, background 0.14s, transform 0.1s;
+      white-space: nowrap;
     }
-
     .btn:hover { border-color: var(--border-hi); background: var(--surface-2); }
     .btn:active { transform: scale(0.97); }
     .btn.primary {
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(52, 211, 153, 0.16));
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(52, 211, 153, 0.15));
       border-color: rgba(34, 211, 238, 0.45);
       color: #e0f2fe;
     }
+    .btn.icon-only { padding: 6px 9px; min-width: 34px; }
     .btn:disabled { opacity: 0.55; cursor: wait; }
+    .mode-badge {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: none;
+    }
+    .mode-badge.show { display: inline-flex; }
 
-    /* Search & Filter Row */
+    /* Search + Category Tabs */
     .controls-row {
       display: flex;
       gap: 8px;
@@ -193,24 +183,24 @@
 
     .search-box {
       position: relative;
-      flex: 1 1 240px;
+      flex: 1 1 210px;
+      min-width: 0;
     }
 
     .search-box input {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 34px 9px 12px;
+      border-radius: 9px;
+      padding: 7px 30px 7px 11px;
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       outline: none;
     }
-
     .search-box input:focus { border-color: var(--cyan); }
     .search-box .clear-btn {
       position: absolute;
-      right: 8px;
+      right: 6px;
       top: 50%;
       transform: translateY(-50%);
       background: transparent;
@@ -224,12 +214,12 @@
 
     .chips {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       overflow-x: auto;
       max-width: 100%;
       min-width: 0;
-      padding-bottom: 2px;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
     .chips::-webkit-scrollbar { display: none; }
 
@@ -237,7 +227,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      font-size: 0.77rem;
+      font-size: 0.75rem;
       font-weight: 600;
       padding: 5px 10px;
       border-radius: 999px;
@@ -245,242 +235,415 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
     }
-
+    .chip:hover { border-color: rgba(148, 163, 184, 0.35); color: var(--text); }
     .chip.active {
-      background: rgba(34, 211, 238, 0.15);
-      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.5);
       color: var(--cyan);
     }
-
-    .chip span.cnt {
+    .chip .cnt {
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       opacity: 0.8;
     }
 
-    /* Status Banners */
-    .banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 11px 14px;
-      margin-bottom: 12px;
+    /* Main Container */
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 12px 64px;
+    }
+
+    /* Slim Status Strip */
+    .strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      font-size: 0.83rem;
+      padding: 7px 11px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.72);
+      font-size: 0.76rem;
+      color: var(--muted);
     }
-
-    .banner.ts-warn { border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.06); }
-    .banner.ts-ok { border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.06); }
-
-    .banner-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .banner-meta { color: var(--muted); font-size: 0.78rem; }
+    .strip.ts-ok { border-color: rgba(52, 211, 153, 0.28); background: rgba(52, 211, 153, 0.05); }
+    .strip.ts-warn { border-color: rgba(251, 191, 36, 0.38); background: rgba(251, 191, 36, 0.06); }
+    .strip strong { color: var(--text); font-weight: 700; }
+    .strip-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Device Grid */
+    /* Section Headers */
+    .sec { margin-bottom: 18px; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 9px;
+      padding: 0 2px;
+    }
+    .sec-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sec-count {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--dim);
+      font-weight: 600;
+    }
+    .sec-toggle {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      width: 100%;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .sec-toggle:hover { border-color: var(--border-hi); color: var(--text); }
+
+    /* Quick-Launch Favorites Grid */
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 600px) {
+      .fav-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+    }
+
+    .fav-tile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(24, 34, 52, 0.85), rgba(17, 24, 39, 0.96));
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      min-width: 0;
+      transition: border-color 0.14s, background 0.14s, transform 0.1s;
+    }
+    .fav-tile:hover { border-color: rgba(34, 211, 238, 0.52); background: var(--surface-hover); }
+    .fav-tile:active { transform: scale(0.98); }
+    .fav-ico {
+      font-size: 1.25rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .fav-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .fav-name {
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .fav-name .fav-txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .fav-sub {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Device Card Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: 10px;
     }
 
     .card {
-      background: linear-gradient(180deg, rgba(26, 35, 51, 0.72), rgba(19, 26, 38, 0.95));
+      background: linear-gradient(180deg, rgba(24, 34, 52, 0.68), rgba(15, 22, 35, 0.95));
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 13px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.15s, transform 0.12s;
+      gap: 8px;
+      min-width: 0;
+      transition: border-color 0.14s;
     }
-
-    .card:hover { border-color: rgba(148, 163, 184, 0.32); }
-    .card.pinned { border-color: rgba(34, 211, 238, 0.26); }
+    .card:hover { border-color: rgba(148, 163, 184, 0.3); }
+    .card.pinned { border-color: rgba(34, 211, 238, 0.24); }
 
     .card-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
-    }
-
-    .card-title-wrap {
       min-width: 0;
-      flex: 1;
     }
 
+    .card-title-wrap { min-width: 0; flex: 1; }
     .card-title {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       line-height: 1.25;
-      word-break: break-word;
+      min-width: 0;
+    }
+    .card-title span.nm {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .status-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
       background: var(--dim);
     }
-    .status-dot.online { background: var(--emerald); box-shadow: 0 0 8px rgba(52, 211, 153, 0.75); }
-
-    .card-sub {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .tag {
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(148, 163, 184, 0.1);
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .tag.latency { color: var(--emerald); background: rgba(52, 211, 153, 0.1); }
-    .tag.ipchg { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
-    .tag.window { color: var(--amber); background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.28); }
-    .tag.last-alive { color: #cbd5e1; background: rgba(148, 163, 184, 0.14); }
-    .tag.offline { color: var(--muted); background: rgba(100, 116, 139, 0.18); }
+    .status-dot.online { background: var(--emerald); box-shadow: 0 0 7px rgba(52, 211, 153, 0.7); }
+    .status-dot.cloud { background: var(--indigo); box-shadow: 0 0 7px rgba(129, 140, 248, 0.6); }
 
     .card-tools {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-shrink: 0;
     }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.latency { color: var(--emerald); background: rgba(52, 211, 153, 0.11); font-family: var(--mono); }
+    .badge.cloud { color: var(--indigo); background: rgba(129, 140, 248, 0.13); }
+    .badge.warn { color: var(--amber); background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.26); }
+    .badge.muted { color: var(--muted); background: rgba(148, 163, 184, 0.12); }
 
     .icon-btn {
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
     .icon-btn:hover { background: rgba(148, 163, 184, 0.12); color: var(--text); }
     .icon-btn.pinned { color: var(--amber); }
 
     .notes {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      line-height: 1.35;
+      line-height: 1.32;
+      margin-top: 2px;
     }
 
-    /* Primary Tap CTA */
+    /* Primary Tap CTA (Single, clean, zero duplicate clutter) */
     .primary-link {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
       background: rgba(34, 211, 238, 0.1);
       border: 1px solid rgba(34, 211, 238, 0.28);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      font-weight: 600;
       color: #cffafe;
-      transition: background 0.15s, border-color 0.15s;
-      word-break: break-all;
+      font-size: 0.81rem;
+      font-weight: 650;
+      transition: background 0.14s, border-color 0.14s;
+      min-width: 0;
     }
-
     .primary-link:hover {
       background: rgba(34, 211, 238, 0.18);
       border-color: rgba(34, 211, 238, 0.52);
     }
-
     .primary-link.copy-only {
       background: rgba(148, 163, 184, 0.08);
       border-color: var(--border);
       color: var(--text);
     }
-
-    .link-pills {
+    .primary-link .pl-main {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .link-pill {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid var(--border);
-      background: rgba(11, 15, 23, 0.65);
-      border-radius: 8px;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
       overflow: hidden;
-      font-size: 0.74rem;
-      max-width: 100%;
     }
-
-    .link-pill a, .link-pill button.addr {
-      padding: 5px 8px;
-      font-family: var(--mono);
-      color: var(--muted);
-      background: transparent;
-      border: none;
+    .primary-link .pl-label {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 220px;
+    }
+    .primary-link .pl-host {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .primary-link .pl-arrow {
+      flex-shrink: 0;
+      font-size: 0.82rem;
+      opacity: 0.85;
     }
 
-    .link-pill a:hover, .link-pill button.addr:hover { color: var(--cyan); }
-    .link-pill .copy-mini {
+    /* Curated Sub-App Action Pills */
+    .sub-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .sub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 20, 0.62);
+      color: #cbd5e1;
+      font-size: 0.73rem;
+      font-weight: 600;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+    }
+    .sub-pill:hover {
+      border-color: rgba(34, 211, 238, 0.42);
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+    }
+    .sub-pill.copy { font-family: var(--mono); font-size: 0.71rem; color: var(--muted); }
+
+    /* Expandable Raw Links / MAC / Info Drawer per Card */
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 2px;
+      font-size: 0.7rem;
+      color: var(--dim);
+    }
+    .details-btn {
       border: none;
-      border-left: 1px solid var(--border);
       background: transparent;
       color: var(--dim);
-      padding: 5px 7px;
-      font-size: 0.7rem;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .link-pill .copy-mini:hover { color: var(--text); background: rgba(148, 163, 184, 0.12); }
+    .details-btn:hover { color: var(--muted); }
+
+    .alt-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .alt-drawer.open { display: flex; }
+
+    .alt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(9, 13, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      min-width: 0;
+    }
+    .alt-row a, .alt-row span.alt-val {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .alt-row a:hover { color: var(--cyan); }
+    .alt-tag {
+      color: var(--dim);
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .copy-mini {
+      border: none;
+      background: transparent;
+      color: var(--dim);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+    .copy-mini:hover { color: var(--text); background: rgba(148, 163, 184, 0.14); }
 
     /* Footer */
     .footer {
-      margin-top: 24px;
-      padding-top: 14px;
+      margin-top: 20px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--dim);
     }
 
-    /* Modal */
+    /* Modals */
     dialog {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border-hi);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       width: min(460px, calc(100vw - 24px));
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
@@ -492,22 +655,45 @@
       justify-content: space-between;
       margin-bottom: 12px;
     }
-    .modal-head h2 { margin: 0; font-size: 1.05rem; }
+    .modal-head h2 { margin: 0; font-size: 1rem; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      width: 100%;
+    }
+    .seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+    }
+    .seg button.active {
+      background: rgba(34, 211, 238, 0.18);
+      color: var(--cyan);
+    }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; color: var(--muted); }
     .field.full { grid-column: 1 / -1; }
     .field input, .field select {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 8px 10px;
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
     }
     .field input:focus, .field select:focus { border-color: var(--cyan); }
@@ -516,10 +702,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.85rem;
-      margin-top: 2px;
+      font-size: 0.84rem;
     }
-
     .modal-actions {
       display: flex;
       justify-content: flex-end;
@@ -530,7 +714,7 @@
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #0f172a;
@@ -538,23 +722,37 @@
       color: var(--text);
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
       z-index: 60;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .empty {
-      grid-column: 1 / -1;
       text-align: center;
-      padding: 36px 16px;
+      padding: 32px 16px;
       color: var(--muted);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 480px) {
+      .hide-xs { display: none; }
+      .brand h1 { font-size: 0.92rem; gap: 5px; }
+      .brand { gap: 7px; }
+      .top-actions { gap: 4px; }
+      .btn.icon-only { min-width: 31px; padding: 5px 7px; }
+      .fav-tile { padding: 8px 9px; gap: 7px; }
+      .fav-ico { font-size: 1.12rem; }
     }
   </style>
 </head>
@@ -564,48 +762,37 @@
       <div class="brand-row">
         <div class="brand">
           <img src="./icon-192.png" alt="LAN Hub" />
-          <div>
-            <h1>
-              Home LAN Hub
-              <span id="connPill" class="live-pill"><span class="dot"></span><span id="connLabel">Connecting</span></span>
-            </h1>
-          </div>
+          <h1>
+            <span class="hide-xs">Home </span>LAN Hub
+            <span id="connPill" class="live-pill"><span class="dot"></span><span id="connLabel">Connecting</span></span>
+            <span id="modeBadge" class="mode-badge"></span>
+          </h1>
         </div>
-        <div class="actions">
-          <div class="seg" role="group" aria-label="Preferred Link Mode">
-            <button type="button" data-mode="auto" class="active">Auto</button>
-            <button type="button" data-mode="ip">IP</button>
-            <button type="button" data-mode="local">.local</button>
-          </div>
-          <a id="wifiControlBtn" class="btn" href="https://optiplex.tail985e99.ts.net/wifi/" title="Turn Wi-Fi OFF/ON on Verizon & Archer">Wi-Fi</a>
-          <a id="printerBtn" class="btn" href="https://optiplex.tail985e99.ts.net/printer/" title="Adventurer 5M Pro Live Monitor & Bed Cam">Printer</a>
-          <button type="button" id="scanBtn" class="btn primary">Scan Now</button>
-          <button type="button" id="addBtn" class="btn">+ Add</button>
-          <button type="button" id="syncBtn" class="btn" title="Sync to Phone PWA / Settings">Sync</button>
+        <div class="top-actions">
+          <button type="button" id="scanBtn" class="btn primary" title="Re-scan LAN now">↻ <span class="hide-xs">Scan</span></button>
+          <button type="button" id="addBtn" class="btn icon-only" title="Add custom device">+</button>
+          <button type="button" id="syncBtn" class="btn icon-only" title="Link Mode & PWA Sync Settings">⚙</button>
         </div>
       </div>
 
       <div class="controls-row">
         <div class="search-box">
-          <input id="searchInput" type="search" placeholder="Search name, IP, .local, port, notes… ( / )" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="Search apps, devices, IPs, ports… ( / )" autocomplete="off" />
           <button type="button" id="clearSearch" class="clear-btn" aria-label="Clear search">×</button>
         </div>
-        <div id="categoryChips" class="chips"></div>
+        <div id="categoryChips" class="chips" role="tablist"></div>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <div id="tailscaleBanner" class="banner" style="display:none;"></div>
-    <div id="pwaSyncBanner" class="banner" style="display:none;"></div>
-
-    <div id="deviceGrid" class="grid"></div>
+    <div id="tailscaleBanner" class="strip" style="display:none;"></div>
+    <div id="pwaSyncBanner" class="strip" style="display:none;"></div>
+    <div id="contentRoot"></div>
 
     <footer class="footer">
-      <div>
-        <span id="scanMeta">Waiting for scan…</span>
-      </div>
-      <div class="mono">Rev v1.6 — 2026-12-27 12:38</div>
+      <div id="scanMeta">Waiting for scan…</div>
+      <div class="mono">Rev v2.0 — 2026-12-27 21:55</div>
     </footer>
   </main>
 
@@ -625,12 +812,12 @@
         <label class="field">
           Category
           <select id="fCategory">
-            <option>OptiPlex</option>
+            <option>Armory & AV</option>
+            <option>OptiPlex Apps</option>
             <option>Gym Hardware</option>
-            <option>Smart Home</option>
-            <option>Network</option>
+            <option>Network & Home</option>
             <option>Cameras</option>
-            <option>AV & TVs</option>
+            <option>Web Apps</option>
             <option>Discovered</option>
           </select>
         </label>
@@ -647,7 +834,7 @@
           </select>
         </label>
         <label class="field">
-          LAN IP Address (optional if .local set)
+          LAN IP Address
           <input id="fIp" placeholder="192.168.1.x" />
         </label>
         <label class="field">
@@ -655,7 +842,7 @@
           <input id="fPort" type="number" min="0" max="65535" value="80" />
         </label>
         <label class="field">
-          .local / Hostname (optional)
+          .local / Hostname
           <input id="fLocalHost" placeholder="e.g. fx.local" />
         </label>
         <label class="field">
@@ -664,11 +851,11 @@
         </label>
         <label class="field full">
           Notes
-          <input id="fNotes" placeholder="Optional description" />
+          <input id="fNotes" placeholder="Short description" />
         </label>
         <label class="check-row">
           <input id="fPinned" type="checkbox" />
-          Pin to top of directory
+          Pin to Quick Launch Favorites
         </label>
       </div>
       <div class="modal-actions">
@@ -679,33 +866,41 @@
     </form>
   </dialog>
 
-  <!-- Sync / API Endpoint Settings Modal -->
+  <!-- Settings / Link Mode / PWA Sync Modal -->
   <dialog id="syncModal">
     <form id="syncForm" method="dialog">
       <div class="modal-head">
-        <h2>PWA Sync & Live API</h2>
+        <h2>Hub Settings &amp; Sync</h2>
         <button type="button" class="icon-btn" onclick="document.getElementById('syncModal').close()">✕</button>
       </div>
       <div class="form-grid">
+        <div class="field full">
+          <span>Preferred Link Routing</span>
+          <div class="seg" role="group" aria-label="Preferred Link Mode">
+            <button type="button" data-mode="auto" class="active">Auto</button>
+            <button type="button" data-mode="ip">LAN IP</button>
+            <button type="button" data-mode="local">.local</button>
+          </div>
+        </div>
         <div class="field full" id="syncShareBox" style="display:none;">
-          <span>Push current live directory to your phone's installed GitHub Pages PWA:</span>
+          <span>Push live snapshot to your phone's GitHub Pages PWA:</span>
           <a id="pushToPwaLink" class="primary-link" href="#" target="_blank" rel="noopener">
-            <span>Open & Sync to Phone PWA</span>
-            <span>↗</span>
+            <span class="pl-main"><span class="pl-label">Open &amp; Sync to Phone PWA</span></span>
+            <span class="pl-arrow">↗</span>
           </a>
         </div>
         <label class="field full">
-          Live OptiPlex API URL (HTTPS Tailscale Serve URL or Local Origin)
-          <input id="fApiBase" placeholder="https://optiplex.tailnet.ts.net" />
+          Live OptiPlex API URL (Tailscale HTTPS or LAN Origin)
+          <input id="fApiBase" placeholder="https://optiplex.tail985e99.ts.net" />
         </label>
         <div class="field full" style="color: var(--dim); line-height:1.4;">
-          On home Wi-Fi or Tailscale VPN you can always open <span class="mono">http://192.168.1.152:8788</span> directly. For live refresh inside the HTTPS GitHub Pages PWA, enable <span class="mono">tailscale serve --bg 8788</span> on the OptiPlex and paste your <span class="mono">https://*.ts.net</span> URL above.
+          On home Wi-Fi or Tailscale VPN you can open <span class="mono">http://192.168.1.152:8788</span> or <span class="mono">http://lan.local</span> directly. On the HTTPS GitHub Pages PWA, live refresh uses <span class="mono">tailscale serve --bg 8788</span>.
         </div>
       </div>
       <div class="modal-actions">
         <button type="button" id="clearApiBtn" class="btn">Reset</button>
         <button type="button" class="btn" onclick="document.getElementById('syncModal').close()">Close</button>
-        <button type="submit" class="btn primary">Save & Connect</button>
+        <button type="submit" class="btn primary">Save</button>
       </div>
     </form>
   </dialog>
@@ -715,9 +910,29 @@
   <script>
     const PWA_PAGES_URL = "https://davefroriep.github.io/lan-hub/";
     const DEFAULT_TAILSCALE_API = "https://optiplex.tail985e99.ts.net";
-    const STORAGE_SNAPSHOT_KEY = "lan_hub_snapshot_v1";
+    const STORAGE_SNAPSHOT_KEY = "lan_hub_snapshot_v2";
     const STORAGE_API_KEY = "lan_hub_api_base_v1";
     const STORAGE_MODE_KEY = "lan_hub_link_mode_v1";
+
+    const CATEGORY_ORDER = [
+      "Armory & AV",
+      "OptiPlex Apps",
+      "Gym Hardware",
+      "Network & Home",
+      "Cameras",
+      "Web Apps",
+      "Discovered",
+    ];
+
+    const CATEGORY_META = {
+      "Armory & AV":    { icon: "🏋️", label: "Armory & AV" },
+      "OptiPlex Apps":  { icon: "🖥️", label: "OptiPlex Apps" },
+      "Gym Hardware":   { icon: "⚡",  label: "Gym Hardware" },
+      "Network & Home": { icon: "🌐", label: "Network & Home" },
+      "Cameras":        { icon: "📹", label: "Cameras" },
+      "Web Apps":       { icon: "☁️", label: "Web Apps" },
+      "Discovered":     { icon: "🔎", label: "Discovered LAN" },
+    };
 
     const STARTER_FALLBACK = {
       scannedAt: null,
@@ -727,42 +942,74 @@
       tailscale: { installed: false, backendState: "Cached" },
       devices: [
         {
-          id: "lan-hub",
-          name: "LAN Hub (Live OptiPlex)",
-          category: "OptiPlex",
+          id: "armory-fit-hub",
+          name: "Armory Fit Hub",
+          shortName: "Armory Hub",
+          icon: "🏋️",
+          category: "Armory & AV",
           ip: "192.168.1.152",
-          port: 8788,
+          port: 8766,
           scheme: "http",
-          localHost: "lan.local",
+          localHost: "armory.local",
           localPort: 80,
           pinned: true,
           online: true,
-          notes: "Open directly over home Wi-Fi or Tailscale VPN for live scanning",
-          links: { ipUrl: "http://192.168.1.152:8788", localUrl: "http://lan.local", tailscaleUrl: "https://optiplex.tail985e99.ts.net" }
+          primaryLabel: "Mission Control",
+          extraLinks: [
+            { label: "Remote", url: "http://192.168.1.152:8766/remote", kind: "http" },
+            { label: "Show Studio", url: "http://192.168.1.152:8766/stage", kind: "http" },
+            { label: "Calendar", url: "http://192.168.1.152:8766/calendar", kind: "http" },
+            { label: "Wallboard", url: "http://192.168.1.152:8766/wallboard", kind: "http" },
+            { label: "Spin / Cardio", url: "http://192.168.1.152:8766/spin", kind: "http" },
+          ],
+          notes: "Gym DVR, Voice Hub, Show Studio, Wallboard & Audits",
+          links: { ipUrl: "http://192.168.1.152:8766", localUrl: "http://armory.local", tailscaleUrl: "" }
         },
         {
-          id: "wifi-control",
-          name: "Home Wi-Fi Control",
-          category: "Network",
-          ip: "192.168.1.152",
-          port: 8788,
-          path: "/wifi/",
+          id: "denon-avr",
+          name: "Denon AVR-3313CI",
+          shortName: "Denon Remote",
+          icon: "🔊",
+          category: "Armory & AV",
+          ip: "192.168.1.15",
+          port: 80,
           scheme: "http",
-          localHost: "lan.local",
-          localPort: 80,
           pinned: true,
           online: true,
-          notes: "Wi-Fi OFF/ON kill switch for Verizon CR1000B & TP-Link Archer AX10",
-          links: {
-            ipUrl: "http://192.168.1.152:8788/wifi/",
-            localUrl: "http://lan.local/wifi/",
-            tailscaleUrl: "https://optiplex.tail985e99.ts.net/wifi/"
-          }
+          primaryUrl: "http://192.168.1.152:8766/denon",
+          primaryLabel: "OptiPlex Denon Remote",
+          extraLinks: [
+            { label: "Built-in AVR :80", url: "http://192.168.1.15", kind: "http" },
+            { label: "armory.local/denon", url: "http://armory.local/denon", kind: "http" },
+          ],
+          notes: "Persistent Telnet remote (4 presets + instant vol) & dual HDMI out",
+          links: { ipUrl: "http://192.168.1.15", localUrl: "", tailscaleUrl: "", primaryUrl: "http://192.168.1.152:8766/denon" }
+        },
+        {
+          id: "basement-projector",
+          name: "Basement Projector Studio",
+          shortName: "Projector",
+          icon: "📽️",
+          category: "Armory & AV",
+          ip: "192.168.1.189",
+          port: 5555,
+          scheme: "adb",
+          pinned: true,
+          online: true,
+          primaryUrl: "http://192.168.1.152:8788/projector/remote",
+          primaryLabel: "Projector Remote",
+          extraLinks: [
+            { label: "Display Canvas", url: "http://192.168.1.152:8788/projector", kind: "http" },
+          ],
+          notes: "Fire TV Stick 4K Max · Stencil & trace projector",
+          links: { ipUrl: "adb connect 192.168.1.189:5555", localUrl: "", tailscaleUrl: "https://optiplex.tail985e99.ts.net/projector/remote", primaryUrl: "http://192.168.1.152:8788/projector/remote" }
         },
         {
           id: "adventurer-5m-pro",
           name: "Adventurer 5M Pro (3D Printer)",
-          category: "OptiPlex",
+          shortName: "3D Printer",
+          icon: "🖨️",
+          category: "OptiPlex Apps",
           ip: "192.168.1.152",
           port: 8788,
           path: "/printer/",
@@ -771,67 +1018,89 @@
           localPort: 80,
           pinned: true,
           online: true,
-          notes: "Live bed camera proxy, ETA, layer progress, temps, controls & ntfy finish alerts (192.168.1.20)",
-          extraLinks: [
-            { label: "Raw Cam (LAN)", url: "http://192.168.1.20:8080/?action=stream", kind: "http" }
-          ],
-          links: {
-            ipUrl: "http://192.168.1.152:8788/printer/",
-            localUrl: "http://lan.local/printer/",
-            tailscaleUrl: "https://optiplex.tail985e99.ts.net/printer/"
-          }
+          primaryLabel: "Live Printer Monitor",
+          extraLinks: [{ label: "Raw Cam :8080", url: "http://192.168.1.20:8080/?action=stream", kind: "http" }],
+          notes: "Bed cam, ETA, layer progress, temps & ntfy alerts (.20)",
+          links: { ipUrl: "http://192.168.1.152:8788/printer/", localUrl: "http://lan.local/printer/", tailscaleUrl: "https://optiplex.tail985e99.ts.net/printer/" }
         },
         {
-          id: "jas-clips-live",
-          name: "JAS Clips & Live Feed",
-          category: "OptiPlex",
-          ip: "192.168.1.152",
-          port: 8795,
-          scheme: "http",
-          pinned: true,
-          online: true,
-          notes: "JAS Saved Streams, Live OCR Play-by-Play & Bid Reveal Scrubber (:8795)",
-          extraLinks: [
-            { label: "Live Feed", url: "http://192.168.1.152:8795/live-feed", kind: "http" },
-            { label: "Bid Scrubber", url: "http://192.168.1.152:8795/bid-scrubber", kind: "http" }
-          ],
-          links: {
-            ipUrl: "http://192.168.1.152:8795",
-            localUrl: "",
-            tailscaleUrl: "https://optiplex.tail985e99.ts.net/jas-clips/"
-          }
-        },
-        {
-          id: "armory-fit-hub",
-          name: "Armory Fit Hub",
-          category: "OptiPlex",
+          id: "photo-vault-search",
+          name: "Photo Vault AI Search",
+          shortName: "Photo AI",
+          icon: "🖼️",
+          category: "OptiPlex Apps",
           ip: "192.168.1.152",
           port: 8766,
+          path: "/photo-search",
           scheme: "http",
           localHost: "armory.local",
           localPort: 80,
           pinned: true,
           online: true,
-          notes: "Gym DVR, Voice Hub & Wallboard Relay",
-          links: { ipUrl: "http://192.168.1.152:8766", localUrl: "http://armory.local", tailscaleUrl: "" }
+          primaryLabel: "Open Photo Search",
+          notes: "2012–present local photo vault (SigLIP + Face + OCR + GPS)",
+          links: { ipUrl: "http://192.168.1.152:8766/photo-search", localUrl: "http://armory.local/photo-search", tailscaleUrl: "" }
         },
         {
-          id: "matter-bridge",
-          name: "Matter Bridge",
-          category: "OptiPlex",
+          id: "mychart-health-ledger",
+          name: "Health & MyChart Ledger",
+          shortName: "Health Ledger",
+          icon: "🩺",
+          category: "OptiPlex Apps",
           ip: "192.168.1.152",
-          port: 8787,
+          port: 8788,
+          path: "/mychart-sync/",
           scheme: "http",
-          localHost: "matter.local",
+          localHost: "lan.local",
           localPort: 80,
           pinned: true,
           online: true,
-          notes: "Google Home Matter Bridge & Media Server",
-          links: { ipUrl: "http://192.168.1.152:8787", localUrl: "http://matter.local", tailscaleUrl: "" }
+          primaryLabel: "Open Health Ledger",
+          notes: "SQLite FTS5 medical ledger (HMH + RWJ FHIR + Labs + PDFs)",
+          links: { ipUrl: "http://192.168.1.152:8788/mychart-sync/", localUrl: "http://lan.local/mychart-sync/", tailscaleUrl: "https://optiplex.tail985e99.ts.net/mychart-sync/" }
+        },
+        {
+          id: "mokota-review",
+          name: "River Homes Docs & Triage",
+          shortName: "River Homes",
+          icon: "🏗️",
+          category: "OptiPlex Apps",
+          ip: "192.168.1.152",
+          port: 8788,
+          path: "/mokota-review/",
+          scheme: "http",
+          localHost: "lan.local",
+          localPort: 80,
+          pinned: true,
+          online: true,
+          primaryLabel: "Open Docs & Triage",
+          notes: "Mokota mobile filing triage & River Homes FTS5 search",
+          links: { ipUrl: "http://192.168.1.152:8788/mokota-review/", localUrl: "http://lan.local/mokota-review/", tailscaleUrl: "https://optiplex.tail985e99.ts.net/mokota-review/" }
+        },
+        {
+          id: "jas-clips-live",
+          name: "JAS Clips & Live Feed",
+          shortName: "JAS Clips",
+          icon: "🎬",
+          category: "OptiPlex Apps",
+          ip: "192.168.1.152",
+          port: 8795,
+          scheme: "http",
+          pinned: true,
+          online: true,
+          primaryLabel: "Saved Streams Gallery",
+          extraLinks: [
+            { label: "Live Feed", url: "http://192.168.1.152:8795/live-feed", kind: "http" },
+            { label: "Bid Scrubber", url: "http://192.168.1.152:8795/bid-scrubber", kind: "http" },
+          ],
+          notes: "Saved Varsity streams, live OCR play-by-play & bid scrubber",
+          links: { ipUrl: "http://192.168.1.152:8795", localUrl: "", tailscaleUrl: "https://optiplex.tail985e99.ts.net/jas-clips/" }
         },
         {
           id: "t101-upper-master",
-          name: "SmartTread Top Brain (T101 Upper S3)",
+          name: "SmartTread Top Brain (S3)",
+          shortName: "Tread Top S3",
+          icon: "🏃",
           category: "Gym Hardware",
           ip: "192.168.1.10",
           port: 80,
@@ -840,84 +1109,53 @@
           localPort: 80,
           pinned: true,
           online: true,
-          notes: "ESP32-S3 Auto-Tread opto controller, pulse tester & 1 Hz run trace logger",
-          extraLinks: [
-            { label: "Run Trace Log", url: "http://192.168.1.10/api/log", kind: "http" },
-            { label: "Trace CSV", url: "http://192.168.1.10/api/log?csv=1", kind: "http" }
-          ],
+          primaryLabel: "Tread Control Panel",
+          notes: "ESP32-S3 Auto-Tread opto controller, pulse tester & 1 Hz logger",
           links: { ipUrl: "http://192.168.1.10", localUrl: "http://t101-upper.local", tailscaleUrl: "" }
         },
         {
-          id: "t101-deck-pod",
-          name: "SmartTread Bottom Brain (T101 Deck C6)",
-          category: "Gym Hardware",
-          ip: "192.168.1.9",
-          port: 80,
+          id: "wifi-control",
+          name: "Home Wi-Fi Control",
+          shortName: "Wi-Fi Kill",
+          icon: "📶",
+          category: "Network & Home",
+          ip: "192.168.1.152",
+          port: 8788,
+          path: "/wifi/",
           scheme: "http",
-          localHost: "Treadmill-C6-Pod.local",
+          localHost: "lan.local",
           localPort: 80,
           pinned: true,
           online: true,
-          notes: "XIAO ESP32-C6 belt speed & incline sensor pod (BLE FTMS + LAN failover)",
-          extraLinks: [
-            { label: "Hall Diag", url: "http://192.168.1.9/diag", kind: "http" }
-          ],
-          links: { ipUrl: "http://192.168.1.9", localUrl: "http://Treadmill-C6-Pod.local", tailscaleUrl: "" }
+          primaryLabel: "Wi-Fi Kill Switch",
+          notes: "OFF/ON kill switch for Verizon CR1000B & TP-Link Archer AX10",
+          links: { ipUrl: "http://192.168.1.152:8788/wifi/", localUrl: "http://lan.local/wifi/", tailscaleUrl: "https://optiplex.tail985e99.ts.net/wifi/" }
         },
         {
-          id: "assault-airbike",
-          name: "Assault AirBike (ESP32-C6)",
-          category: "Gym Hardware",
-          ip: "192.168.1.240",
-          port: 80,
-          scheme: "http",
-          localHost: "AssaultBike.local",
-          localPort: 80,
-          pinned: true,
+          id: "pwa-cardio-bp",
+          name: "CardioBP Tracker",
+          icon: "❤️",
+          category: "Web Apps",
+          scheme: "https",
+          externalUrl: "https://davefroriep.github.io/cardio-bp/",
+          pinned: false,
           online: true,
-          notes: "XIAO ESP32-C6 Hall RPM/watts sensor (BLE NUS + Web OTA)",
-          links: { ipUrl: "http://192.168.1.240", localUrl: "http://AssaultBike.local", tailscaleUrl: "" }
+          primaryLabel: "Open CardioBP",
+          notes: "Blood pressure & cardio wellness PWA",
+          links: { externalUrl: "https://davefroriep.github.io/cardio-bp/", primaryUrl: "https://davefroriep.github.io/cardio-bp/" }
         },
         {
-          id: "ss2k-tuner",
-          name: "SmartSpin2k (SS2K-Tuner ESP32)",
-          category: "Gym Hardware",
-          ip: "",
-          port: 80,
-          scheme: "http",
-          localHost: "SS2K-Tuner.local",
-          localPort: 80,
-          pinned: true,
-          online: false,
-          badge: "120s boot window",
-          notes: "Bowflex C7 stepper head · Only live on Wi-Fi during boot OTA window (10s normal / 120s OTA_MODE); BLE-only during rides",
-          links: { ipUrl: "", localUrl: "http://SS2K-Tuner.local", tailscaleUrl: "" }
-        },
-        {
-          id: "smart-fogger",
-          name: "Smart Fogger & Gym RGB (ESP32-C6)",
-          category: "Gym Hardware",
-          ip: "192.168.1.21",
-          port: 80,
-          scheme: "http",
-          localHost: "fx.local",
-          localPort: 80,
-          pinned: true,
+          id: "pwa-jas-hub",
+          name: "JAS Cheer Hub",
+          icon: "📣",
+          category: "Web Apps",
+          scheme: "https",
+          externalUrl: "https://davefroriep.github.io/jas-hub/",
+          pinned: false,
           online: true,
-          notes: "XIAO ESP32-C6 Smart Fogger v3.1 & WS2812E Theater FX",
-          links: { ipUrl: "http://192.168.1.21", localUrl: "http://fx.local", tailscaleUrl: "" }
-        },
-        {
-          id: "verizon-router",
-          name: "Verizon Fios Router",
-          category: "Network",
-          ip: "192.168.1.1",
-          port: 80,
-          scheme: "http",
-          pinned: true,
-          online: true,
-          notes: "Primary gateway & DHCP",
-          links: { ipUrl: "http://192.168.1.1", localUrl: "", tailscaleUrl: "" }
+          primaryLabel: "Open JAS Hub",
+          notes: "2026–2027 Cheer schedule, livestream & clips PWA",
+          links: { externalUrl: "https://davefroriep.github.io/jas-hub/", primaryUrl: "https://davefroriep.github.io/jas-hub/" }
         }
       ]
     };
@@ -931,9 +1169,7 @@
     function resolveInitialApiBase() {
       if (isHostedOnOptiPlex) return location.origin;
       const saved = (localStorage.getItem(STORAGE_API_KEY) || "").trim().replace(/\/+$/, "");
-      if (saved && !(location.protocol === "https:" && saved.startsWith("http://"))) {
-        return saved;
-      }
+      if (saved && !(location.protocol === "https:" && saved.startsWith("http://"))) return saved;
       return DEFAULT_TAILSCALE_API;
     }
 
@@ -941,6 +1177,8 @@
     let linkMode = localStorage.getItem(STORAGE_MODE_KEY) || (isHostedOnOptiPlex && location.hostname.endsWith(".local") ? "local" : "auto");
     let activeCategory = "All";
     let searchQuery = "";
+    let showDiscovered = false;
+    const expandedCards = new Set();
     let state = loadSavedSnapshot() || STARTER_FALLBACK;
     let isLive = false;
     let sseSource = null;
@@ -951,24 +1189,15 @@
         const raw = localStorage.getItem(STORAGE_SNAPSHOT_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.devices)) {
-          const existingIds = new Set(parsed.devices.map((d) => d.id));
-          for (const starter of STARTER_FALLBACK.devices) {
-            if (!existingIds.has(starter.id)) {
-              parsed.devices.unshift(starter);
-            }
-          }
-        }
-        return parsed;
+        if (parsed && Array.isArray(parsed.devices)) return parsed;
+        return null;
       } catch {
         return null;
       }
     }
 
     function saveSnapshot(data) {
-      try {
-        localStorage.setItem(STORAGE_SNAPSHOT_KEY, JSON.stringify(data));
-      } catch {}
+      try { localStorage.setItem(STORAGE_SNAPSHOT_KEY, JSON.stringify(data)); } catch {}
     }
 
     function decodeBase64UrlJson(b64) {
@@ -1009,13 +1238,11 @@
               localStorage.setItem(STORAGE_API_KEY, apiBase);
             }
             changed = true;
-            showToast(`Synced ${payload.devices.length} LAN devices`);
+            showToast(`Synced ${payload.devices.length} items`);
           }
         } catch {}
       }
-      if (changed) {
-        history.replaceState(null, "", location.pathname + location.search);
-      }
+      if (changed) history.replaceState(null, "", location.pathname + location.search);
     }
 
     function showToast(msg) {
@@ -1050,44 +1277,58 @@
     }
 
     function formatLastAlive(iso) {
-      if (!iso) return { rel: "", exact: "Not seen online since tracking started" };
+      if (!iso) return { rel: "", exact: "Not seen online yet" };
       const ms = Date.parse(iso);
       if (!Number.isFinite(ms)) return { rel: "", exact: "" };
       const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
-      let rel = "just now";
-      if (diffSec >= 60 && diffSec < 3600) {
-        rel = `${Math.floor(diffSec / 60)}m ago`;
-      } else if (diffSec >= 3600 && diffSec < 86400) {
-        rel = `${Math.floor(diffSec / 3600)}h ago`;
-      } else if (diffSec >= 86400 && diffSec < 86400 * 30) {
-        rel = `${Math.floor(diffSec / 86400)}d ago`;
-      } else if (diffSec >= 86400 * 30) {
-        rel = new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-      }
+      let rel = "now";
+      if (diffSec >= 60 && diffSec < 3600) rel = `${Math.floor(diffSec / 60)}m ago`;
+      else if (diffSec >= 3600 && diffSec < 86400) rel = `${Math.floor(diffSec / 3600)}h ago`;
+      else if (diffSec >= 86400 && diffSec < 86400 * 30) rel = `${Math.floor(diffSec / 86400)}d ago`;
+      else if (diffSec >= 86400 * 30) rel = new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
       return { rel, exact: new Date(ms).toLocaleString() };
     }
 
-    function refreshLastAliveLabels() {
-      document.querySelectorAll("[data-last-alive-ts]").forEach((el) => {
-        const iso = el.getAttribute("data-last-alive-ts");
-        const prefix = el.getAttribute("data-last-alive-prefix") || "Last alive ";
-        const info = formatLastAlive(iso);
-        if (info.rel) el.textContent = `${prefix}${info.rel}`;
-      });
+    function shortUrlHost(url) {
+      if (!url) return "";
+      try {
+        const u = new URL(url);
+        const p = u.pathname === "/" ? "" : u.pathname.replace(/\/$/, "");
+        if (u.hostname === "192.168.1.152") return `:${u.port || 80}${p}`;
+        if (u.hostname.startsWith("192.168.1.")) return `.${u.hostname.split(".")[3]}${u.port ? ":" + u.port : ""}${p}`;
+        if (u.hostname.endsWith(".ts.net")) return `ts.net${p}`;
+        if (u.hostname.endsWith("github.io")) return p.replace(/^\//, "") || u.hostname;
+        return `${u.hostname}${u.port ? ":" + u.port : ""}${p}`;
+      } catch {
+        return url.slice(0, 28);
+      }
+    }
+
+    function preferTailscaleNow() {
+      return (
+        linkMode === "auto" &&
+        (/\.ts\.net$/i.test(location.hostname) || (!isHostedOnOptiPlex && /\.ts\.net$/i.test(apiBase)))
+      );
     }
 
     function resolvePrimaryLink(dev) {
       const links = dev.links || {};
-      const scheme = dev.scheme || "http";
-      const isHttp = scheme === "http" || scheme === "https";
+      if (dev.externalUrl || links.externalUrl) {
+        return { url: dev.externalUrl || links.externalUrl, isHttp: true };
+      }
       const preferLocal =
         linkMode === "local" ||
         (linkMode === "auto" && location.hostname.endsWith(".local") && Boolean(links.localUrl));
-      const preferTs =
-        linkMode === "auto" &&
-        Boolean(links.tailscaleUrl) &&
-        (/\.ts\.net$/i.test(location.hostname) || /\.ts\.net$/i.test(apiBase));
+      const preferTs = preferTailscaleNow();
 
+      if (dev.primaryUrl || links.primaryUrl) {
+        const pUrl = dev.primaryUrl || links.primaryUrl;
+        if (preferTs && links.tailscaleUrl) return { url: links.tailscaleUrl, isHttp: true };
+        return { url: pUrl, isHttp: /^https?:\/\//i.test(pUrl) };
+      }
+
+      const scheme = dev.scheme || "http";
+      const isHttp = scheme === "http" || scheme === "https";
       let url = "";
       if (preferTs && links.tailscaleUrl) url = links.tailscaleUrl;
       else if (preferLocal && links.localUrl) url = links.localUrl;
@@ -1116,6 +1357,8 @@
         devices: (state.devices || []).map((d) => ({
           id: d.id,
           name: d.name,
+          shortName: d.shortName,
+          icon: d.icon,
           category: d.category,
           ip: d.ip,
           port: d.port,
@@ -1126,6 +1369,9 @@
           online: d.online,
           latencyMs: d.latencyMs,
           badge: d.badge,
+          primaryUrl: d.primaryUrl,
+          primaryLabel: d.primaryLabel,
+          externalUrl: d.externalUrl,
           lastAliveAt: d.lastAliveAt || null,
           lastAliveIp: d.lastAliveIp || "",
           notes: d.notes,
@@ -1135,202 +1381,306 @@
       };
     }
 
+    function renderFavTile(d) {
+      const primary = resolvePrimaryLink(d);
+      const label = d.shortName || d.name;
+      const hint = shortUrlHost(primary.url);
+      const dotCls = d.externalUrl ? "cloud" : (d.online ? "online" : "");
+      const ico = d.icon || "🔗";
+      if (primary.url && primary.isHttp) {
+        return `
+          <a class="fav-tile" href="${escapeHtml(primary.url)}" target="_blank" rel="noopener" title="${escapeHtml(d.name)} · ${escapeHtml(primary.url)}">
+            <span class="fav-ico">${ico}</span>
+            <span class="fav-body">
+              <span class="fav-name"><span class="status-dot ${dotCls}"></span><span class="fav-txt">${escapeHtml(label)}</span></span>
+              <span class="fav-sub">${escapeHtml(hint)}</span>
+            </span>
+          </a>`;
+      }
+      return `
+        <button type="button" class="fav-tile" data-copy="${escapeHtml(primary.url || d.ip || "")}" title="Copy ${escapeHtml(primary.url || d.ip || "")}">
+          <span class="fav-ico">${ico}</span>
+          <span class="fav-body">
+            <span class="fav-name"><span class="status-dot ${dotCls}"></span><span>${escapeHtml(label)}</span></span>
+            <span class="fav-sub">${escapeHtml(hint || d.ip || "Copy")}</span>
+          </span>
+        </button>`;
+    }
+
+    function renderCard(d) {
+      const primary = resolvePrimaryLink(d);
+      const links = d.links || {};
+      const isCloud = Boolean(d.externalUrl || links.externalUrl);
+      const isOpen = expandedCards.has(d.id);
+
+      const aliveInfo = formatLastAlive(d.lastAliveAt);
+      let statusBadge = "";
+      if (isCloud) {
+        statusBadge = `<span class="badge cloud">Web</span>`;
+      } else if (d.badge) {
+        statusBadge = `<span class="badge warn">${escapeHtml(d.badge)}</span>`;
+      } else if (d.online && isLive) {
+        statusBadge = d.latencyMs ? `<span class="badge latency">${d.latencyMs}ms</span>` : `<span class="badge latency">Online</span>`;
+      } else if (d.lastAliveAt) {
+        statusBadge = `<span class="badge muted" title="Last alive: ${escapeHtml(aliveInfo.exact)}">${escapeHtml(aliveInfo.rel)}</span>`;
+      } else if (!d.online) {
+        statusBadge = `<span class="badge muted">Offline</span>`;
+      }
+
+      const friendlyLabel = d.primaryLabel || (primary.isHttp ? "Open" : "Copy");
+      const hostHint = shortUrlHost(primary.url);
+      const primaryHtml = primary.url
+        ? primary.isHttp
+          ? `<a class="primary-link" href="${escapeHtml(primary.url)}" target="_blank" rel="noopener" title="${escapeHtml(primary.url)}">
+               <span class="pl-main">
+                 <span class="pl-label">${escapeHtml(friendlyLabel)}</span>
+                 <span class="pl-host">${escapeHtml(hostHint)}</span>
+               </span>
+               <span class="pl-arrow">↗</span>
+             </a>`
+          : `<button type="button" class="primary-link copy-only" data-copy="${escapeHtml(primary.url)}" title="Copy ${escapeHtml(primary.url)}">
+               <span class="pl-main">
+                 <span class="pl-label mono">${escapeHtml(primary.url)}</span>
+               </span>
+               <span class="pl-arrow">Copy</span>
+             </button>`
+        : "";
+
+      // Curated sub-app / secondary links (deduplicated against primary URL)
+      const subLinks = (d.extraLinks || []).filter((ex) => ex && ex.url && ex.url !== primary.url);
+      const subPillsHtml = subLinks.length
+        ? `<div class="sub-pills">${subLinks
+            .map((ex) =>
+              ex.kind === "http"
+                ? `<a class="sub-pill" href="${escapeHtml(ex.url)}" target="_blank" rel="noopener" title="${escapeHtml(ex.url)}">${escapeHtml(ex.label)} ↗</a>`
+                : `<button type="button" class="sub-pill copy" data-copy="${escapeHtml(ex.url)}" title="Copy ${escapeHtml(ex.url)}">${escapeHtml(ex.label)} ⧉</button>`
+            )
+            .join("")}</div>`
+        : "";
+
+      // Alt URLs / MAC drawer (tucked cleanly out of the way until tapped)
+      const altRows = [];
+      if (links.localUrl) altRows.push({ tag: ".local", val: links.localUrl, http: true });
+      if (links.ipUrl) altRows.push({ tag: "LAN", val: links.ipUrl, http: d.scheme === "http" || d.scheme === "https" });
+      if (links.tailscaleUrl) altRows.push({ tag: "Tailscale", val: links.tailscaleUrl, http: true });
+      if (links.externalUrl) altRows.push({ tag: "URL", val: links.externalUrl, http: true });
+      if (d.mac) altRows.push({ tag: "MAC", val: d.mac, http: false });
+      if (d.lastAliveAt && !isCloud) altRows.push({ tag: "Seen", val: `${aliveInfo.exact}${d.lastAliveIp ? " · " + d.lastAliveIp : ""}`, http: false, noCopy: true });
+
+      const altDrawerHtml = altRows.length
+        ? `<div class="card-foot">
+             <button type="button" class="details-btn" data-action="toggle-alt" data-id="${escapeHtml(d.id)}">
+               ${isOpen ? "Hide addresses ▴" : "Addresses & info ▾"}
+             </button>
+             ${primary.url ? `<button type="button" class="copy-mini" data-copy="${escapeHtml(primary.url)}" title="Copy primary link">Copy link ⧉</button>` : ""}
+           </div>
+           <div class="alt-drawer ${isOpen ? "open" : ""}">
+             ${altRows
+               .map(
+                 (r) => `
+               <div class="alt-row">
+                 <span class="alt-tag">${escapeHtml(r.tag)}</span>
+                 ${r.http ? `<a href="${escapeHtml(r.val)}" target="_blank" rel="noopener">${escapeHtml(r.val)}</a>` : `<span class="alt-val">${escapeHtml(r.val)}</span>`}
+                 ${r.noCopy ? "" : `<button type="button" class="copy-mini" data-copy="${escapeHtml(r.val)}" title="Copy">⧉</button>`}
+               </div>`
+               )
+               .join("")}
+           </div>`
+        : "";
+
+      const dotCls = isCloud ? "cloud" : (d.online ? "online" : "");
+      return `
+        <article class="card ${d.pinned ? "pinned" : ""}" data-id="${escapeHtml(d.id)}">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-title">
+                <span class="status-dot ${dotCls}"></span>
+                ${d.icon ? `<span>${d.icon}</span>` : ""}
+                <span class="nm" title="${escapeHtml(d.name)}">${escapeHtml(d.name)}</span>
+              </div>
+              ${d.notes ? `<div class="notes">${escapeHtml(d.notes)}</div>` : ""}
+            </div>
+            <div class="card-tools">
+              ${statusBadge}
+              <button type="button" class="icon-btn ${d.pinned ? "pinned" : ""}" data-action="pin" data-id="${escapeHtml(d.id)}" title="${d.pinned ? "Unpin from Favorites" : "Pin to Favorites"}">${d.pinned ? "★" : "☆"}</button>
+              <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(d.id)}" title="Edit">✎</button>
+            </div>
+          </div>
+          ${primaryHtml}
+          ${subPillsHtml}
+          ${altDrawerHtml}
+        </article>
+      `;
+    }
+
     function render() {
       const devices = Array.isArray(state.devices) ? state.devices : [];
+      const curDevices = devices.filter((d) => d.category !== "Discovered");
+      const onlineCur = curDevices.filter((d) => d.online || d.externalUrl).length;
+
+      // Top status pill
       const pill = document.getElementById("connPill");
       const connLabel = document.getElementById("connLabel");
       pill.classList.toggle("cached", !isLive);
-      connLabel.textContent = isLive ? "Live" : "Cached";
+      connLabel.textContent = isLive ? `Live · ${onlineCur}/${curDevices.length}` : "Cached";
 
-      // Mode buttons
+      // Mode badge (only shown when non-auto)
+      const mb = document.getElementById("modeBadge");
+      if (linkMode !== "auto") {
+        mb.textContent = linkMode === "local" ? ".local" : "IP";
+        mb.classList.add("show");
+      } else {
+        mb.classList.remove("show");
+      }
+
       document.querySelectorAll(".seg button").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.mode === linkMode);
       });
 
-      // Tailscale banner
+      // Slim Tailscale strip
       const tsBanner = document.getElementById("tailscaleBanner");
       const ts = state.tailscale || {};
       if (ts.installed && ts.backendState === "NeedsLogin" && ts.authUrl) {
-        tsBanner.className = "banner ts-warn";
+        tsBanner.className = "strip ts-warn";
         tsBanner.style.display = "flex";
         tsBanner.innerHTML = `
-          <div class="banner-left">
-            <strong>Tailscale needs sign-in</strong>
-            <span class="banner-meta">Sign in on OptiPlex, then approve <span class="mono">192.168.1.0/24</span> subnet route.</span>
-          </div>
-          <a class="btn primary" href="${escapeHtml(ts.authUrl)}" target="_blank" rel="noopener">Sign In to Tailscale ↗</a>
-        `;
+          <div class="strip-left"><strong>Tailscale needs sign-in</strong><span>Approve 192.168.1.0/24 after signing in.</span></div>
+          <a class="btn primary" href="${escapeHtml(ts.authUrl)}" target="_blank" rel="noopener">Sign In ↗</a>`;
       } else if (ts.installed && ts.backendState === "Running") {
-        tsBanner.className = "banner ts-ok";
+        tsBanner.className = "strip ts-ok";
         tsBanner.style.display = "flex";
-        const routeStr = Array.isArray(ts.routes) && ts.routes.length ? ts.routes.join(", ") : "pending route approval";
         tsBanner.innerHTML = `
-          <div class="banner-left">
-            <strong>Tailscale Online</strong>
-            <span class="banner-meta mono">${escapeHtml(ts.selfIp || "")} ${ts.magicDns ? "· " + escapeHtml(ts.magicDns) : ""} · Routes: ${escapeHtml(routeStr)}</span>
+          <div class="strip-left">
+            <span class="status-dot online"></span>
+            <strong>Tailscale</strong>
+            <span class="mono">${escapeHtml(ts.selfIp || "")}</span>
+            <span class="hide-xs mono">${escapeHtml(ts.magicDns || "")}</span>
           </div>
-          <span class="banner-meta">${ts.peersOnline || 0} peer(s) online</span>
-        `;
+          <span class="mono">${ts.peersOnline || 0} peers · 192.168.1.0/24</span>`;
       } else {
         tsBanner.style.display = "none";
       }
 
-      // HTTPS Pages fallback banner when OptiPlex Tailscale HTTPS API is not currently reachable
+      // Offline PWA banner
       const syncBanner = document.getElementById("pwaSyncBanner");
       if (!isHostedOnOptiPlex && !isLive) {
-        syncBanner.className = "banner";
+        syncBanner.className = "strip ts-warn";
         syncBanner.style.display = "flex";
         syncBanner.innerHTML = `
-          <div class="banner-left">
-            <strong>Showing Cached Snapshot</strong>
-            <span class="banner-meta">Connect Tailscale VPN for live refresh from <span class="mono">${escapeHtml(apiBase || DEFAULT_TAILSCALE_API)}</span>, or open directly on home Wi-Fi:</span>
-          </div>
-          <div class="actions">
-            <button type="button" id="retryLiveBtn" class="btn primary">Retry Live</button>
-            <a class="btn" href="${escapeHtml(DEFAULT_TAILSCALE_API)}">Open Tailscale Hub ↗</a>
-            <a class="btn" href="http://192.168.1.152:8788">192.168.1.152:8788 ↗</a>
-          </div>
-        `;
-        const retryBtn = document.getElementById("retryLiveBtn");
-        if (retryBtn) {
-          retryBtn.addEventListener("click", () => fetchLiveDevices());
-        }
+          <div class="strip-left"><strong>Cached Snapshot</strong><span>Connect Tailscale VPN for live status</span></div>
+          <div class="top-actions">
+            <button type="button" id="retryLiveBtn" class="btn primary">Retry</button>
+            <a class="btn" href="http://192.168.1.152:8788">LAN ↗</a>
+          </div>`;
+        document.getElementById("retryLiveBtn")?.addEventListener("click", () => fetchLiveDevices());
       } else {
         syncBanner.style.display = "none";
       }
-      updateQuickNavLinks();
 
-      // Category chips
-      const cats = ["All", "Pinned", "OptiPlex", "Gym Hardware", "Smart Home", "Network", "Cameras", "AV & TVs", "Discovered"];
+      // Category filter tabs
+      const catList = ["All", ...CATEGORY_ORDER];
       for (const d of devices) {
-        if (d.category && !cats.includes(d.category)) cats.push(d.category);
+        if (d.category && !catList.includes(d.category)) catList.push(d.category);
       }
-      const counts = { All: devices.length, Pinned: devices.filter((d) => d.pinned).length };
-      for (const c of cats.slice(2)) counts[c] = devices.filter((d) => d.category === c).length;
+      const counts = { All: curDevices.length };
+      for (const c of catList.slice(1)) counts[c] = devices.filter((d) => d.category === c).length;
 
       const chipsEl = document.getElementById("categoryChips");
-      chipsEl.innerHTML = cats
-        .filter((c) => c === "All" || c === "Pinned" || counts[c] > 0)
+      chipsEl.innerHTML = catList
+        .filter((c) => c === "All" || counts[c] > 0)
         .map(
           (c) =>
             `<button type="button" class="chip ${activeCategory === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)} <span class="cnt">${counts[c]}</span></button>`
         )
         .join("");
 
-      // Filtered devices
+      const root = document.getElementById("contentRoot");
       const q = searchQuery.trim().toLowerCase();
-      const filtered = devices.filter((d) => {
-        if (activeCategory === "Pinned" && !d.pinned) return false;
-        if (activeCategory !== "All" && activeCategory !== "Pinned" && d.category !== activeCategory) return false;
-        if (!q) return true;
-        const hay = [
-          d.name,
-          d.category,
-          d.ip,
-          d.port,
-          d.localHost,
-          d.badge,
-          d.lastAliveIp,
-          d.notes,
-          d.httpTitle,
-          d.mac,
-          d.links?.ipUrl,
-          d.links?.localUrl,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        return hay.includes(q);
-      });
 
-      const grid = document.getElementById("deviceGrid");
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty">No matching devices for <strong>${escapeHtml(searchQuery || activeCategory)}</strong>.</div>`;
+      // Search or Specific Category View -> Flat clean results
+      if (q || activeCategory !== "All") {
+        const filtered = devices.filter((d) => {
+          if (activeCategory !== "All" && d.category !== activeCategory) return false;
+          if (!q) return true;
+          const hay = [
+            d.name,
+            d.shortName,
+            d.category,
+            d.ip,
+            d.port,
+            d.localHost,
+            d.badge,
+            d.notes,
+            d.httpTitle,
+            d.mac,
+            d.primaryLabel,
+            d.primaryUrl,
+            d.externalUrl,
+            ...(d.extraLinks || []).map((x) => `${x.label} ${x.url}`),
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          root.innerHTML = `<div class="empty">No matching apps or devices for <strong>${escapeHtml(searchQuery || activeCategory)}</strong>.</div>`;
+        } else {
+          root.innerHTML = `<section class="sec"><div class="grid">${filtered.map(renderCard).join("")}</div></section>`;
+        }
       } else {
-        grid.innerHTML = filtered.map((d) => renderCard(d)).join("");
+        // Organized Home View: Quick-Launch Favorites + Grouped Sections + Collapsible Discovered
+        const htmlParts = [];
+        const pinnedDevs = devices.filter((d) => d.pinned);
+        if (pinnedDevs.length) {
+          htmlParts.push(`
+            <section class="sec">
+              <div class="sec-head">
+                <span class="sec-title">★ Quick Launch</span>
+                <span class="sec-count">${pinnedDevs.length} pinned</span>
+              </div>
+              <div class="fav-grid">${pinnedDevs.map(renderFavTile).join("")}</div>
+            </section>
+          `);
+        }
+
+        const sections = catList.filter((c) => c !== "All" && c !== "Discovered" && counts[c] > 0);
+        for (const cat of sections) {
+          const items = devices.filter((d) => d.category === cat);
+          const meta = CATEGORY_META[cat] || { icon: "•", label: cat };
+          const onCnt = items.filter((d) => d.online || d.externalUrl).length;
+          const cntLabel = cat === "Web Apps" ? `${items.length} apps` : `${onCnt}/${items.length} online`;
+          htmlParts.push(`
+            <section class="sec">
+              <div class="sec-head">
+                <span class="sec-title">${meta.icon} ${escapeHtml(meta.label)}</span>
+                <span class="sec-count">${cntLabel}</span>
+              </div>
+              <div class="grid">${items.map(renderCard).join("")}</div>
+            </section>
+          `);
+        }
+
+        const discItems = devices.filter((d) => d.category === "Discovered");
+        if (discItems.length) {
+          htmlParts.push(`
+            <section class="sec">
+              <button type="button" id="toggleDiscBtn" class="sec-toggle">
+                <span>🔎 Auto-Discovered LAN Devices (${discItems.length})</span>
+                <span>${showDiscovered ? "Hide ▴" : "Show ▾"}</span>
+              </button>
+              ${showDiscovered ? `<div class="grid" style="margin-top:10px;">${discItems.map(renderCard).join("")}</div>` : ""}
+            </section>
+          `);
+        }
+        root.innerHTML = htmlParts.join("");
       }
 
-      // Scan metadata
-      const meta = document.getElementById("scanMeta");
       const when = state.scannedAt ? new Date(state.scannedAt).toLocaleTimeString() : "Snapshot";
-      const onlineCnt = devices.filter((d) => d.online).length;
-      meta.textContent = `${onlineCnt}/${devices.length} online · Last scan: ${when}${state.scanDurationMs ? ` (${state.scanDurationMs} ms)` : ""}`;
-    }
-
-    function renderCard(d) {
-      const primary = resolvePrimaryLink(d);
-      const links = d.links || {};
-      const badges = [];
-      if (links.localUrl) badges.push({ label: links.localUrl, url: links.localUrl, http: true });
-      if (links.ipUrl) badges.push({ label: links.ipUrl, url: links.ipUrl, http: d.scheme === "http" || d.scheme === "https" });
-      if (links.tailscaleUrl) badges.push({ label: links.tailscaleUrl, url: links.tailscaleUrl, http: true });
-      for (const ex of d.extraLinks || []) {
-        badges.push({ label: `${ex.label} · ${ex.url}`, url: ex.url, http: ex.kind === "http" });
-      }
-
-      const primaryHtml = primary.url
-        ? primary.isHttp
-          ? `<a class="primary-link" href="${escapeHtml(primary.url)}" target="_blank" rel="noopener"><span>${escapeHtml(primary.url)}</span><span>↗</span></a>`
-          : `<button type="button" class="primary-link copy-only" data-copy="${escapeHtml(primary.url)}"><span>${escapeHtml(primary.url)}</span><span>Copy</span></button>`
-        : "";
-
-      const pillsHtml = badges
-        .map((b) => {
-          const inner = b.http
-            ? `<a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" title="${escapeHtml(b.url)}">${escapeHtml(b.label)}</a>`
-            : `<button type="button" class="addr" data-copy="${escapeHtml(b.url)}" title="${escapeHtml(b.url)}">${escapeHtml(b.label)}</button>`;
-          return `<div class="link-pill">${inner}<button type="button" class="copy-mini" data-copy="${escapeHtml(b.url)}" title="Copy">⧉</button></div>`;
-        })
-        .join("");
-
-      const aliveInfo = formatLastAlive(d.lastAliveAt);
-      const aliveTitle = d.lastAliveAt
-        ? `Last alive: ${aliveInfo.exact}${d.lastAliveIp ? ` · IP ${d.lastAliveIp}` : ""}`
-        : "Not seen online since Last Alive tracking started";
-
-      let statusTagHtml = "";
-      if (d.online && isLive) {
-        statusTagHtml = d.latencyMs
-          ? `<span class="tag latency mono" title="${escapeHtml(aliveTitle)}">${d.latencyMs}ms</span>`
-          : `<span class="tag latency" title="${escapeHtml(aliveTitle)}">Online</span>`;
-      } else if (d.lastAliveAt) {
-        statusTagHtml = `<span class="tag last-alive" data-last-alive-ts="${escapeHtml(d.lastAliveAt)}" data-last-alive-prefix="Last alive " title="${escapeHtml(aliveTitle)}">Last alive ${escapeHtml(aliveInfo.rel)}</span>`;
-      } else if (!d.online) {
-        statusTagHtml = `<span class="tag offline" title="${escapeHtml(aliveTitle)}">Offline · Never seen</span>`;
-      }
-
-      const lastIpTagHtml =
-        !d.online && !d.ip && d.lastAliveIp
-          ? `<span class="tag mono" title="Last known DHCP IP">Last IP ${escapeHtml(d.lastAliveIp)}</span>`
-          : "";
-
-      return `
-        <article class="card ${d.pinned ? "pinned" : ""}" data-id="${escapeHtml(d.id)}">
-          <div class="card-head">
-            <div class="card-title-wrap">
-              <div class="card-title">
-                <span class="status-dot ${d.online ? "online" : ""}" title="${escapeHtml(d.online ? `Online · ${aliveTitle}` : aliveTitle)}"></span>
-                <span>${escapeHtml(d.name)}</span>
-              </div>
-              <div class="card-sub">
-                <span class="tag">${escapeHtml(d.category)}</span>
-                ${d.badge ? `<span class="tag window">${escapeHtml(d.badge)}</span>` : ""}
-                ${statusTagHtml}
-                ${lastIpTagHtml}
-                ${d.ipChanged ? `<span class="tag ipchg">IP updated</span>` : ""}
-                ${d.mac ? `<span class="mono">${escapeHtml(d.mac)}</span>` : ""}
-              </div>
-            </div>
-            <div class="card-tools">
-              <button type="button" class="icon-btn ${d.pinned ? "pinned" : ""}" data-action="pin" data-id="${escapeHtml(d.id)}" title="${d.pinned ? "Unpin" : "Pin"}">${d.pinned ? "★" : "☆"}</button>
-              <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(d.id)}" title="Edit">✎</button>
-            </div>
-          </div>
-          ${d.notes ? `<div class="notes">${escapeHtml(d.notes)}</div>` : ""}
-          ${primaryHtml}
-          <div class="link-pills">${pillsHtml}</div>
-        </article>
-      `;
+      const totalOn = devices.filter((d) => d.online || d.externalUrl).length;
+      document.getElementById("scanMeta").textContent =
+        `${totalOn}/${devices.length} reachable · Last scan: ${when}${state.scanDurationMs ? ` (${state.scanDurationMs} ms)` : ""}`;
     }
 
     async function fetchLiveDevices() {
@@ -1357,10 +1707,7 @@
       if (!apiBase) return;
       if (location.protocol === "https:" && apiBase.startsWith("http://")) return;
       if (sseSource && sseSource.readyState !== EventSource.CLOSED) return;
-      if (sseRetryTimer) {
-        clearTimeout(sseRetryTimer);
-        sseRetryTimer = null;
-      }
+      if (sseRetryTimer) { clearTimeout(sseRetryTimer); sseRetryTimer = null; }
       try {
         sseSource = new EventSource(`${apiBase}/api/events`);
         sseSource.addEventListener("scan", (ev) => {
@@ -1375,10 +1722,7 @@
         sseSource.onerror = () => {
           isLive = false;
           render();
-          if (sseSource) {
-            try { sseSource.close(); } catch {}
-            sseSource = null;
-          }
+          if (sseSource) { try { sseSource.close(); } catch {} sseSource = null; }
           if (!sseRetryTimer) {
             sseRetryTimer = setTimeout(() => {
               sseRetryTimer = null;
@@ -1392,11 +1736,10 @@
     async function triggerScan() {
       const btn = document.getElementById("scanBtn");
       if (!apiBase || (location.protocol === "https:" && apiBase.startsWith("http://"))) {
-        showToast("Open http://192.168.1.152:8788 or set HTTPS API to live-scan");
+        showToast("Open http://192.168.1.152:8788 or connect Tailscale to scan");
         return;
       }
       btn.disabled = true;
-      btn.textContent = "Scanning…";
       try {
         const res = await fetch(`${apiBase}/api/scan`, { method: "POST" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1409,7 +1752,6 @@
         showToast(`Scan failed: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Scan Now";
       }
     }
 
@@ -1418,7 +1760,7 @@
       document.getElementById("modalTitle").textContent = dev ? `Edit ${dev.name}` : "Add Device";
       document.getElementById("fId").value = dev ? dev.id : "";
       document.getElementById("fName").value = dev ? dev.name : "";
-      document.getElementById("fCategory").value = dev ? dev.category : "Smart Home";
+      document.getElementById("fCategory").value = dev && CATEGORY_ORDER.includes(dev.category) ? dev.category : "Network & Home";
       document.getElementById("fScheme").value = dev ? (dev.scheme || "http") : "http";
       document.getElementById("fIp").value = dev ? (dev.ip || "") : "192.168.1.";
       document.getElementById("fPort").value = dev && dev.port !== undefined ? dev.port : 80;
@@ -1432,16 +1774,10 @@
 
     async function saveDeviceForm(ev) {
       ev.preventDefault();
-      if (!isLive) {
-        showToast("Connect to OptiPlex hub to save edits");
-        return;
-      }
+      if (!isLive) { showToast("Connect to OptiPlex hub to save edits"); return; }
       const ipVal = document.getElementById("fIp").value.trim();
       const localHostVal = document.getElementById("fLocalHost").value.trim();
-      if (!ipVal && !localHostVal) {
-        showToast("Enter a LAN IP address or .local hostname");
-        return;
-      }
+      if (!ipVal && !localHostVal) { showToast("Enter a LAN IP or .local hostname"); return; }
       const payload = {
         id: document.getElementById("fId").value || undefined,
         name: document.getElementById("fName").value,
@@ -1465,7 +1801,7 @@
         saveSnapshot(state);
         render();
         document.getElementById("deviceModal").close();
-        showToast("Device saved");
+        showToast("Saved");
       } else {
         showToast(out.error || "Save failed");
       }
@@ -1474,10 +1810,7 @@
     async function togglePin(id) {
       const dev = (state.devices || []).find((d) => d.id === id);
       if (!dev) return;
-      if (!isLive) {
-        showToast("Open live hub to persist pins");
-        return;
-      }
+      if (!isLive) { showToast("Open live hub to save pins"); return; }
       const res = await fetch(`${apiBase}/api/devices/custom`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1485,9 +1818,9 @@
           id: dev.id,
           name: dev.name,
           category: dev.category,
-          ip: dev.ip,
-          port: dev.port,
-          scheme: dev.scheme,
+          ip: dev.ip || "",
+          port: dev.port || 0,
+          scheme: dev.scheme || "http",
           localHost: dev.localHost || "",
           localPort: dev.localPort || 80,
           notes: dev.notes || "",
@@ -1499,7 +1832,7 @@
         state = out.state;
         saveSnapshot(state);
         render();
-        showToast(dev.pinned ? "Unpinned" : "Pinned to top");
+        showToast(dev.pinned ? "Unpinned" : "Pinned to Quick Launch");
       }
     }
 
@@ -1525,6 +1858,10 @@
       if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
         e.preventDefault();
         document.getElementById("searchInput").focus();
+      } else if (e.key === "Escape" && searchQuery) {
+        searchQuery = "";
+        document.getElementById("searchInput").value = "";
+        render();
       }
     });
 
@@ -1535,7 +1872,12 @@
       render();
     });
 
-    document.getElementById("deviceGrid").addEventListener("click", (e) => {
+    document.getElementById("contentRoot").addEventListener("click", (e) => {
+      if (e.target.closest("#toggleDiscBtn")) {
+        showDiscovered = !showDiscovered;
+        render();
+        return;
+      }
       const copyEl = e.target.closest("[data-copy]");
       if (copyEl) {
         e.preventDefault();
@@ -1548,6 +1890,11 @@
         const dev = (state.devices || []).find((d) => d.id === id);
         if (actEl.dataset.action === "pin") togglePin(id);
         if (actEl.dataset.action === "edit" && dev) openDeviceModal(dev);
+        if (actEl.dataset.action === "toggle-alt") {
+          if (expandedCards.has(id)) expandedCards.delete(id);
+          else expandedCards.add(id);
+          render();
+        }
       }
     });
 
@@ -1587,50 +1934,20 @@
       apiBase = val;
       if (val) localStorage.setItem(STORAGE_API_KEY, val);
       else localStorage.removeItem(STORAGE_API_KEY);
-      if (sseSource) {
-        sseSource.close();
-        sseSource = null;
-      }
+      if (sseSource) { sseSource.close(); sseSource = null; }
       document.getElementById("syncModal").close();
       const ok = await fetchLiveDevices();
-      showToast(ok ? "Connected to live OptiPlex API" : "Saved API URL");
+      showToast(ok ? "Connected to live OptiPlex API" : "Settings saved");
     });
 
     document.getElementById("clearApiBtn").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_API_KEY);
       apiBase = isHostedOnOptiPlex ? location.origin : DEFAULT_TAILSCALE_API;
       document.getElementById("fApiBase").value = apiBase;
-      if (sseSource) {
-        try { sseSource.close(); } catch {}
-        sseSource = null;
-      }
+      if (sseSource) { try { sseSource.close(); } catch {} sseSource = null; }
       fetchLiveDevices();
-      showToast("API URL reset to default");
+      showToast("Reset to default");
     });
-
-    function updateQuickNavLinks() {
-      const h = location.hostname;
-      const sameHost =
-        h.endsWith(".ts.net") ||
-        h === "lan.local" ||
-        h === "192.168.1.152" ||
-        h === "localhost" ||
-        h === "127.0.0.1";
-      let base = "";
-      if (sameHost) {
-        base = ".";
-      } else if (linkMode === "local") {
-        base = "http://lan.local";
-      } else if (linkMode === "ip") {
-        base = "http://192.168.1.152:8788";
-      } else {
-        base = apiBase || DEFAULT_TAILSCALE_API;
-      }
-      const wifiBtn = document.getElementById("wifiControlBtn");
-      if (wifiBtn) wifiBtn.href = `${base}/wifi/`;
-      const printerBtn = document.getElementById("printerBtn");
-      if (printerBtn) printerBtn.href = `${base}/printer/`;
-    }
 
     let swRegRef = null;
     if ("serviceWorker" in navigator) {
@@ -1661,12 +1978,7 @@
       fetchLiveDevices();
     });
 
-    setInterval(() => {
-      if (document.visibilityState === "visible") refreshLastAliveLabels();
-    }, 30_000);
-
     ingestHashSync();
-    updateQuickNavLinks();
     render();
     fetchLiveDevices();
   </script>
