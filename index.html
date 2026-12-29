@@ -487,6 +487,21 @@
     }
     .icon-btn:hover { background: rgba(148, 163, 184, 0.12); color: var(--text); }
     .icon-btn.pinned { color: var(--amber); }
+    .icon-btn.busy {
+      pointer-events: none;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+    .pin-spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(34, 211, 238, 0.28);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: pinSpin 0.65s linear infinite;
+    }
+    @keyframes pinSpin { to { transform: rotate(360deg); } }
 
     .notes {
       font-size: 0.76rem;
@@ -815,7 +830,7 @@
 
     <footer class="footer">
       <div id="scanMeta">Waiting for scan…</div>
-      <div class="mono">Rev v2.5 — 2026-12-29 12:51</div>
+      <div class="mono">Rev v2.6 — 2026-12-29 12:55</div>
     </footer>
   </main>
 
@@ -1551,7 +1566,7 @@
             </div>
             <div class="card-tools">
               ${statusBadge}
-              <button type="button" class="icon-btn ${d.pinned ? "pinned" : ""}" data-action="pin" data-id="${escapeHtml(d.id)}" title="${d.pinned ? "Unpin from Favorites" : "Pin to Favorites"}">${d.pinned ? "★" : "☆"}</button>
+              <button type="button" class="icon-btn ${d.pinned ? "pinned" : ""} ${pendingPins.has(d.id) ? "busy" : ""}" data-action="pin" data-id="${escapeHtml(d.id)}" ${pendingPins.has(d.id) ? "disabled" : ""} title="${pendingPins.has(d.id) ? "Saving pin..." : (d.pinned ? "Unpin from Favorites" : "Pin to Favorites")}">${pendingPins.has(d.id) ? '<span class="pin-spinner" aria-label="Saving"></span>' : (d.pinned ? "★" : "☆")}</button>
               <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(d.id)}" title="Edit">✎</button>
             </div>
           </div>
@@ -1979,32 +1994,42 @@
       }
     }
 
+    const pendingPins = new Set();
+
     async function togglePin(id) {
+      if (pendingPins.has(id)) return;
       const dev = (state.devices || []).find((d) => d.id === id);
       if (!dev) return;
       if (!isLive) { showToast("Open live hub to save pins"); return; }
-      const res = await fetch(`${apiBase}/api/devices/custom`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: dev.id,
-          name: dev.name,
-          category: dev.category,
-          ip: dev.ip || "",
-          port: dev.port || 0,
-          scheme: dev.scheme || "http",
-          localHost: dev.localHost || "",
-          localPort: dev.localPort || 80,
-          notes: dev.notes || "",
-          pinned: !dev.pinned,
-        }),
-      });
-      const out = await res.json();
-      if (out.ok && out.state) {
-        state = out.state;
-        saveSnapshot(state);
+
+      const prevPinned = Boolean(dev.pinned);
+      const nextPinned = !prevPinned;
+      // Instant optimistic update + visible working spinner while saving
+      dev.pinned = nextPinned;
+      pendingPins.add(id);
+      render();
+
+      try {
+        const res = await fetch(`${apiBase}/api/devices/pin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: dev.id, pinned: nextPinned }),
+        });
+        const out = await res.json();
+        if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`);
+        if (out.state) {
+          state = out.state;
+          saveSnapshot(state);
+        }
+        showToast(nextPinned ? "Pinned to Quick Launch" : "Unpinned");
+      } catch (err) {
+        // Honest rollback if save failed
+        const cur = (state.devices || []).find((d) => d.id === id);
+        if (cur) cur.pinned = prevPinned;
+        showToast(`Pin failed: ${err.message || "check connection"}`);
+      } finally {
+        pendingPins.delete(id);
         render();
-        showToast(dev.pinned ? "Unpinned" : "Pinned to Quick Launch");
       }
     }
 
