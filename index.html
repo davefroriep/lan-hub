@@ -273,6 +273,28 @@
     }
     .strip.ts-ok { border-color: rgba(52, 211, 153, 0.28); background: rgba(52, 211, 153, 0.05); }
     .strip.ts-warn { border-color: rgba(251, 191, 36, 0.38); background: rgba(251, 191, 36, 0.06); }
+    .strip.h-ok { border-color: rgba(52, 211, 153, 0.28); background: rgba(52, 211, 153, 0.05); }
+    .strip.h-warn { border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.07); }
+    .strip.h-crit { border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.09); }
+    .health-strip { flex-direction: column; align-items: stretch; gap: 8px; }
+    .health-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .health-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .hpill { font-family: var(--mono); font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.65); color: var(--text); white-space: nowrap; }
+    .hpill.ok { border-color: rgba(52, 211, 153, 0.35); color: var(--emerald); }
+    .hpill.warn { border-color: rgba(251, 191, 36, 0.4); color: var(--amber); }
+    .hpill.crit { border-color: rgba(251, 113, 133, 0.45); color: var(--rose); }
+    .health-drawer { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .hcard { background: rgba(15, 22, 35, 0.78); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 0.73rem; }
+    .hcard h4 { margin: 0 0 5px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .hrow { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; align-items: center; }
+    .hrow .v { font-family: var(--mono); color: var(--text); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hrow .v.ok { color: var(--emerald); }
+    .hrow .v.warn { color: var(--amber); }
+    .hrow .v.crit { color: var(--rose); }
+    .hissue { padding: 5px 8px; border-radius: 7px; font-size: 0.74rem; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.7); margin-bottom: 4px; }
+    .hissue.crit { border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+    .hissue.warn { border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
+    .hissue.info { border-color: rgba(34, 211, 238, 0.3); color: #bae6fd; }
     .strip strong { color: var(--text); font-weight: 700; }
     .strip-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -787,12 +809,13 @@
 
   <main class="wrap">
     <div id="tailscaleBanner" class="strip" style="display:none;"></div>
+    <div id="healthBanner" class="strip health-strip" style="display:none;"></div>
     <div id="pwaSyncBanner" class="strip" style="display:none;"></div>
     <div id="contentRoot"></div>
 
     <footer class="footer">
       <div id="scanMeta">Waiting for scan…</div>
-      <div class="mono">Rev v2.3 — 2026-12-29 07:25</div>
+      <div class="mono">Rev v2.4 — 2026-12-29 11:25</div>
     </footer>
   </main>
 
@@ -1709,6 +1732,128 @@
         `${totalOn}/${devices.length} reachable · Last scan: ${when}${state.scanDurationMs ? ` (${state.scanDurationMs} ms)` : ""}`;
     }
 
+    let healthState = null;
+    let healthExpanded = false;
+
+    function renderHealthBanner() {
+      const el = document.getElementById("healthBanner");
+      if (!el) return;
+      if (!healthState || !healthState.checkedAt) {
+        el.style.display = "none";
+        return;
+      }
+      const h = healthState;
+      const overall = h.overall || "unknown";
+      const cls = overall === "critical" ? "h-crit" : (overall === "warning" ? "h-warn" : "h-ok");
+      el.className = `strip health-strip ${cls}`;
+      el.style.display = "flex";
+
+      const arm = h.services?.armory_hub_8766 || {};
+      const gpu = h.gpu || {};
+      const dr = h.lastDrBackup || {};
+      const sDrv = h.drives?.["S:"] || {};
+      const jDrv = h.drives?.["J:"] || {};
+      const crit = Number(h.counts?.critical || 0);
+      const warn = Number(h.counts?.warning || 0);
+      const infoCnt = Number(h.counts?.info || 0);
+      const badgeCls = overall === "critical" ? "crit" : (overall === "warning" ? "warn" : "ok");
+      const badgeTxt = overall === "critical"
+        ? `OptiPlex ${crit} Critical`
+        : (overall === "warning" ? `OptiPlex ${warn} Warning${warn > 1 ? "s" : ""}` : "OptiPlex All Green");
+
+      const armTxt = arm.up ? `Armory ${arm.workersUp ?? "?"}/${arm.workersTotal ?? "?"}` : "Armory DOWN";
+      const armCls = arm.up && arm.allHealthy ? "ok" : (arm.up ? "warn" : "crit");
+      const gpuTxt = gpu.ok ? `GPU ${gpu.tempC}°C` : "GPU ERR";
+      const sTxt = sDrv.mounted ? `S: ${sDrv.freeGB}GB` : "S: OFF";
+      const jTxt = jDrv.mounted ? "J: OK" : "J: UNMOUNTED";
+      const jCls = jDrv.mounted ? "ok" : "crit";
+      const drTxt = dr.manifestFound ? (dr.ok && dr.driftOk ? "DR 0 drift" : (dr.ok ? "DR drift" : "DR FAIL")) : "DR ?";
+      const drCls = dr.manifestFound && dr.ok && dr.driftOk ? "ok" : "warn";
+
+      let drawerHtml = "";
+      if (healthExpanded) {
+        const issuesHtml = [
+          ...(h.issues || []).map((i) => `<div class="hissue ${i.severity === "critical" ? "crit" : "warn"}"><strong>${escapeHtml(i.title)}</strong> — ${escapeHtml(i.detail || "")}</div>`),
+          ...(h.notes || []).map((n) => `<div class="hissue info"><strong>${escapeHtml(n.title)}</strong> — ${escapeHtml(n.detail || "")}</div>`),
+        ].join("");
+
+        const svcRows = [
+          ["Armory :8766", arm.up ? `${arm.workersUp}/${arm.workersTotal} (${arm.latencyMs}ms)` : "DOWN", armCls],
+          ["Gateway :80", h.services?.lan_gateway_80?.up ? "UP" : "DOWN", h.services?.lan_gateway_80?.up ? "ok" : "crit"],
+          ["Matter :8787", h.services?.matter_bridge_8787?.up ? `${h.services.matter_bridge_8787.deviceCount} devs (${h.services.matter_bridge_8787.lanIp || ""})` : "DOWN", h.services?.matter_bridge_8787?.up ? "ok" : "crit"],
+          ["OpenMessage :7007", h.services?.openmessage_7007?.connected ? "RCS Connected" : "DISCONNECTED", h.services?.openmessage_7007?.connected ? "ok" : "crit"],
+          ["JAS Clips :8795", h.services?.jas_clips_8795?.up ? "UP" : "DOWN", h.services?.jas_clips_8795?.up ? "ok" : "warn"],
+          ["Syncthing :8384", h.services?.syncthing_8384 ? (h.services.syncthing_8384.up ? `${h.services.syncthing_8384.connectedPeers}/${h.services.syncthing_8384.configuredPeers} peers` : "DOWN") : "—", h.services?.syncthing_8384?.up ? "ok" : "warn"],
+          ["Tailscale / Apollo", `${h.windowsServices?.Tailscale || "?"} / ${h.windowsServices?.ApolloService || "?"}`, (h.windowsServices?.Tailscale === "Running" && h.windowsServices?.ApolloService === "Running") ? "ok" : "crit"],
+        ].map(([k, v, c]) => `<div class="hrow"><span>${escapeHtml(k)}</span><span class="v ${c}">${escapeHtml(v)}</span></div>`).join("");
+
+        const drvRows = Object.entries(h.drives || {}).map(([k, d]) => {
+          const txt = d.mounted ? `${d.freeGB} / ${d.totalGB} GB` : "UNMOUNTED";
+          const c = !d.mounted ? "crit" : ((k === "S:" && d.freeGB < 40) || ((k === "C:" || k === "N:") && d.freeGB < 20) ? "warn" : "ok");
+          return `<div class="hrow"><span>Drive ${escapeHtml(k)}</span><span class="v ${c}">${escapeHtml(txt)}</span></div>`;
+        }).join("") +
+          `<div class="hrow"><span>GPU VRAM</span><span class="v">${gpu.ok ? `${gpu.vramUsedMb}/${gpu.vramTotalMb} MB · ${gpu.tempC}°C` : "Error"}</span></div>` +
+          `<div class="hrow"><span>Raw247 Oldest</span><span class="v ${(h.raw247?.oldestAgeHours || 0) > 30 ? "warn" : "ok"}">${h.raw247?.oldestAgeHours ?? "—"}h (${h.raw247?.fileCount ?? 0} files)</span></div>`;
+
+        const badTasks = (h.tasks || []).filter((t) => !t.ok);
+        const taskRows = [
+          `<div class="hrow"><span>Tracked Tasks</span><span class="v ${badTasks.length ? "warn" : "ok"}">${(h.tasks || []).length - badTasks.length}/${(h.tasks || []).length} OK</span></div>`,
+          `<div class="hrow"><span>Last DR Backup</span><span class="v ${drCls}">${dr.ageHours !== null && dr.ageHours !== undefined ? `${dr.ageHours}h ago` : "?"} · ${dr.driftOk ? "0 drift" : "drift"}</span></div>`,
+          `<div class="hrow"><span>Duplicate PIDs</span><span class="v ${Object.keys(h.duplicates || {}).length ? "crit" : "ok"}">${Object.keys(h.duplicates || {}).length || "None"}</span></div>`,
+          `<div class="hrow"><span>Checked</span><span class="v">${escapeHtml(new Date(h.checkedAt).toLocaleTimeString())} (${Math.round(h.elapsedMs || 0)}ms)</span></div>`,
+          ...badTasks.slice(0, 4).map((t) => `<div class="hrow"><span>${escapeHtml(t.name)}</span><span class="v warn">${escapeHtml(t.reason || "err")}</span></div>`),
+        ].join("");
+
+        drawerHtml = `
+          ${issuesHtml ? `<div>${issuesHtml}</div>` : ""}
+          <div class="health-drawer">
+            <div class="hcard"><h4>Daemons &amp; Bridges</h4>${svcRows}</div>
+            <div class="hcard"><h4>Storage &amp; GPU</h4>${drvRows}</div>
+            <div class="hcard"><h4>Tasks &amp; Watchdogs</h4>${taskRows}</div>
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="health-top">
+          <div class="health-pills">
+            <span class="hpill ${badgeCls}">● ${escapeHtml(badgeTxt)}</span>
+            <span class="hpill ${armCls}">${escapeHtml(armTxt)}</span>
+            <span class="hpill">${escapeHtml(gpuTxt)}</span>
+            <span class="hpill">${escapeHtml(sTxt)}</span>
+            <span class="hpill ${jCls}">${escapeHtml(jTxt)}</span>
+            <span class="hpill ${drCls}">${escapeHtml(drTxt)}</span>
+            ${infoCnt ? `<span class="hpill">${infoCnt} info</span>` : ""}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" id="healthRefreshBtn" class="btn" style="padding:3px 8px;font-size:0.72rem;" title="Run live Sentinel check">↻</button>
+            <button type="button" id="healthToggleBtn" class="btn" style="padding:3px 9px;font-size:0.72rem;">${healthExpanded ? "Hide ▴" : "Details ▾"}</button>
+          </div>
+        </div>
+        ${drawerHtml}
+      `;
+      document.getElementById("healthToggleBtn")?.addEventListener("click", () => {
+        healthExpanded = !healthExpanded;
+        renderHealthBanner();
+      });
+      document.getElementById("healthRefreshBtn")?.addEventListener("click", async (ev) => {
+        ev.currentTarget.disabled = true;
+        await fetchOptiPlexHealth(true);
+        showToast("Health snapshot refreshed");
+      });
+    }
+
+    async function fetchOptiPlexHealth(force = false) {
+      if (!apiBase) return;
+      if (location.protocol === "https:" && apiBase.startsWith("http://")) return;
+      try {
+        const res = await fetch(`${apiBase}/api/optiplex-health${force ? "?refresh=1" : ""}`, { cache: "no-store" });
+        if (!res.ok) return;
+        healthState = await res.json();
+        renderHealthBanner();
+      } catch {}
+    }
+
     async function fetchLiveDevices() {
       if (!apiBase) return false;
       if (location.protocol === "https:" && apiBase.startsWith("http://")) return false;
@@ -1721,6 +1866,7 @@
         saveSnapshot(data);
         render();
         connectSse();
+        fetchOptiPlexHealth(false);
         return true;
       } catch {
         isLive = false;
