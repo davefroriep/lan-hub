@@ -1,4 +1,4 @@
-const CACHE_NAME = "lan-hub-v14";
+const CACHE_NAME = "lan-hub-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
